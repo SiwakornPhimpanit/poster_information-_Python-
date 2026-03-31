@@ -1,0 +1,1577 @@
+Aug 6 2025:
+Summary
+
+### Key Progress
+
+- Significant progress in model learning with the system now able to switch to LQR (Linear Quadratic Regulator) and maintain stability
+- Implementation now includes LQR with an end goal, which helps improve stability near zero
+- Training improvements include additional labels and thresholds that have enhanced performance
+
+### Research Directions
+
+- Testing generalizability: Aidan Andrews will implement the approach on Acrobot by Thursday to verify if the method works beyond CartPole
+- Comparative analysis: The team will compare the transformer-based approach against DMD (Dynamic Mode Decomposition) baseline methods
+- Evaluation metrics discussed include trajectory matching, energy usage quantification, and LQR cost
+
+### Methodology Decisions
+
+- For baseline comparisons, the team will test DMD with increasing numbers of context examples
+- This approach was chosen because adapting DMD to utilize the full training dataset (as the transformer does) would be a separate research agenda
+
+### Action Items
+
+- [ ]  Aidan to implement the approach on Acrobot by Thursday for their presentation
+- [ ]  Team to develop comparative analysis with DMD baseline
+- [ ]  Evaluate performance using agreed metrics (trajectory matching, LQR cost)
+
+### Administrative Notes
+
+- Next week's meeting canceled due to vacation
+- Classes start on the 27th, which may require rescheduling future meetings
+- This may be Aidan's last regular meeting with Aiyush
+
+Notes
+
+### Agenda
+
+What are the topics to be discussed?
+
+### Notes
+
+Add any notes to provide additional context and details
+
+Transcript
+
+- model is learning k from LQR
+    - cant learn it if x→0 since k*0=0
+- model does not see small values (E-8)
+- model sees corrective actions
+
+So matching the ground truth trajectories and how close they are in the predictions. Yeah.
+
+I mean, since it is energy-based control, could we quantify some sort of energy and how much energy was used in swing-up? Because if it's swinging up four times, then it's spending more energy to stabilize, whereas if in the ground proof, if it only needed to swing two times, then it's only spending two times worth of energy.
+
+Is that a metric that could be used for swing up comparisons? I don't think that could be used. Yes, you could just look at the... Some of the squares, I mean you could just look at the same, you could just look at the LQR cost.
+
+I guess I was just thinking of you. I was only thinking about the control energy in that case. But yes, it could be the whole cost about how far you are.
+
+All right, this is great. Great. I mean, I can clearly see one big thing, which is model learning went to Switch to LQR and keep swinging until then, which is really good. And I can also see how that's coming from the training because you started to include those labels. And also threshold and so on. So that's really good.
+
+You have LQR now with an end goal, which is probably helping LQR. Those are my two takeaways. Because LQR has the end goal. During training, it is also helping it be stable near zero.
+
+So there's two key directions. There's all kinds of like crossing your T's and dotting your I's kind of work like you know calculating these costs.
+
+And one is, is there something special about CartPol or does this work for other models? So Aidan is going to sprint to get this to work by tomorrow on the Acrobot. So that he can have his presentation working. Just to have it, you know, try it on another...
+
+Another model is kind of direction A and direction B is, wait how does this compare to the DMD baseline that we've been talking about, right? Because now like we need to see how well does the transformer learn. Compared to a data-driven controller that has exact access to the exact same information.
+
+And so I would definitely appreciate your perspective advice on, especially the baseline perspective, because you thought a lot about this DMV controller. Yeah, DMV could be good. I think we still need to solve that question. I haven't seen it in any papers about how do you set up these traditional controllers in a way that you're doing in context.
+
+Or maybe we just compare with if you have access to all of the data, then how do these baseline methods work? But there is a question of you've already provided the transformer all of the thousands of trajectories during training. So, that's also data that the transformer is trained on, right?
+
+So do we then let the DMD and other baseline methods access all of the data or access only the context data? I think we've gone like both sides back and forth a little bit on that and I feel that yes, it makes sense to test and compare with just the context because let's say we're saying that the transformer that advantage of having all the training set is basically the
+
+Compensation for not having the math behind it.
+
+That would be very hard. That would be like a whole other research agenda to figure out how to adapt the MD.
+
+I don't even see a way of attacking that in some sense, so I don't think we want to touch that. Yeah, so it should be fine to test with... the number of context examples and then look at how the baseline methods perform if you give increasing number of context examples.
+
+All right, that's perfect. I think that's a great next step to talk about.
+
+Yeah, it's really good work. You pushed it.
+
+The summer has been very productive, I guess that's what I was trying to say.
+
+Yes I
+
+Okay, great. So, next week I will almost certainly not be able to make this meeting. I'm going to take a vacation. Right, I know that's great. I hope you enjoy your time off. And so we can cancel it or move it around. I'm out the entire week, so. Okay, so this is canceled. Yeah. And our next meeting.
+
+I'm going to see if I can drop into Aidan's presentation on Thursday. I'm still not sure.
+
+I'm definitely not here. I'm going to be driving back on Thursday and I might try to listen.
+
+And then after that, our chemistry will start for you guys as well and for us here as well.
+
+Yeah, we started in 27. The class is starting in 27.
+
+So we might schedule a different time.
+
+Break.
+
+So this might be Aiden's last time meeting you, Aiyush.
+
+I'm sure Aiden and I will see each other at conferences and other places.
+
+I can definitely do that. All right. Yeah. Perfect.
+
+Great, thank you.
+
+Aug 4 2025:
+Summary
+
+### Research Progress
+
+- Successfully trained a transformer-based model that stabilizes pendulum systems
+- Added Gaussian noise (0.03 standard deviation) to the LQR controller during training
+- The noise prevents control values from decaying to zero, helping the model learn appropriate corrective actions
+- State representation uses cosine and sine of theta rather than just theta to handle angle periodicity
+- The model demonstrates successful control even at early checkpoints (approximately 25% through training)
+
+### Key Observations
+
+- The model stabilizes pendulums with as little as 1 context point in many cases
+- With limited context (context 1), the model often finds alternative stabilization strategies different from the ground truth controller
+- As context increases (context 30), the model's behavior becomes more similar to the ground truth controller
+- The model produces smoother trajectories than the noisy training data, suggesting it learns the underlying dynamics rather than simply mimicking training examples
+- Control sequences remain stable and don't decay to zero inappropriately
+
+### Next Steps
+
+- Move to more complex control problems, particularly Acrobot (deemed more appropriate than Mountain Car)
+- Develop standardized evaluation metrics with separate scores for swing-up and LQR phases
+- Expand to multiple systems (4-6 different control problems) to demonstrate a replicable pipeline
+- Investigate connections to verification methods for learning-based control systems
+- Explore potential emergence patterns in the learning process
+
+### Action Items
+
+- [ ]  Emily to conduct literature review on related control systems papers
+- [ ]  Develop programmatic evaluation metrics for controller performance
+- [ ]  Aidan to prepare a poster by the 10th (for printing)
+- [ ]  Aidan to investigate Control Safety Gym from UIUC for potential test cases
+- [ ]  Implement and test the Acrobot system as the next control problem
+- [ ]  Generate comparison data showing performance with different context lengths
+
+Notes
+
+### Agenda
+
+What are the topics to be discussed?
+
+### Notes
+
+Add any notes to provide additional context and details
+
+Transcript
+
+It was getting swing up, it was not getting LQR, and we all kind of knew that like, you know, once the model was not getting like that first LQR action, it would fall and then it would fail because it didn't see that during training. And so, um... You know me, a lot of times, like, I'll kind of have, like, an idea, and then I'll, like, put it in a GPT and see, like, if it's, like, a sound idea, like, does this make sense? And, you know, it's not trustworthy, but a lot of times, I'll be like, yeah, that sounds really cool, you should try it.
+
+Like, so, I was like, okay. And I feel like we were also thinking about using Dagger to try to address this, like, making corrections. Yeah, so. You know, if you're adding noise to LQR, it's kind of seeing this kind of action, especially like super jerky, where it like technically doesn't really follow the dynamics because of like the small gaussian noise, but all of the trajectory is still stabilized.
+
+Like I still put the, like, the, um... the necessary kind of things in place to make sure that all the trajectories that stabilized were being trained on but yeah like super jerky like it would kind of do this thing and like kind of slide to the side but it's maintaining upright for all of the um
+
+Traces, and then I think I said this last time, but the model is trained with not theta, but it's cosine theta and sine theta. Because the controller I designed, you know, the controller knows that like 2 pi and 4 pi, all of those are the same, but I didn't trust that the model would get that, but
+
+Yes, that's another thing. So, you know, in the input sequence it's state action distance from the goal position of right and then the label associated with the switching. I didn't touch the swing of data at all. The only thing I did was add Gaussian noise to the LQR. The checkpoint that I sent you the videos of... I don't even think that was... I haven't looked at all of them because I was on my phone. Show me the videos and stuff.
+
+So I started training this Saturday morning. Typically it takes a little less than two days to train fully. So I checked it Saturday night before I went to sleep. And that's when I saw it was working. And so, you know, it's like one more dish of the way done.
+
+So currently, how many iterations are you training it for? And what's the primary schedule? And when are you going to stop? And how long are you going to reuse it? And so on and whatnot. In all, there are like 19 million trajectories, but recall that all of them don't stay the same.
+
+So you're not training on the ones that don't stabilize? Not training on that throughout. So how many are those, approximately?
+
+It's a couple thousand. It's not like a few. So for each, the way that I have the PICO files is the PICO files will have like 300 traces in them. And typically I would have to throw out like, or 3,000. There would be 3,000 and typically I would have to throw out like 200 of them.
+
+These are numbers that you will need to know exactly how many there will be. You don't need to say we trained on so many trajectories. We trained on like, you know. Yeah. OK. So, the literature point, which was like one-fourth of the way through. And how many ethics? None. So, like, this didn't even see all of the training data. Like, the traces, the videos that I sent you. Wow. Like one-fourth of the way through the training data.
+
+So if it takes two days to train, how many epics were you planning to train it for? And your test data is held out in the sense that it's not generated later. You generate all at the same time, then you heat up the whole distribution and then hold it out.
+
+Cool, so...
+
+Maybe find an example of, like, the one that was stabilizing for context 1.
+
+Okay, so for instance, this example. So, the ground truth video looks super jerky because it's been edited. Added to LQR, but I think because the model is kind of exposed to just like, you know.
+
+I have all of these non-zero control actions, but I'm maintaining upright. I think this was kind of the key for the model to learn the corrective actions.
+
+And then, you know, for context... So this looks kind of unnatural, almost? Yeah, and I think that's because, you know, the next date is computed, and then I add a little bit of noise, so like... It's almost as if this is like a sensor reading as opposed to like the true next state. Yeah, so it's going to be super jerky because it's like an estimate. Okay, so this is not the true state, yeah, yeah, okay, okay. Okay, okay, so we shouldn't be running these videos in some sense because...
+
+At least for the ground truth. The crazy thing is the model's predictions are actually really smooth and it's what the trajectory would have been had I added no noise. So, for instance, and the only reason I say that is because... So, can you write equations that show me where the noise is at, just so that I fully am on the same page as you are? Yeah.
+
+And, you know, let's say this is like some sort of, like, horror, whether it's in swing-up or LQR room.
+
+And you still have a flag that on Swing of Brazil. So, maybe this is not a good way to draw this, but... I'm going to have some UT 0 or 1, depending on whether it's slang for OQR. Or let's just actually focus on OQR, because that's where the noise is.
+
+So let's say we're in OQR. Mm-hmm. So, you know, then this is going through my dynamics. And out comes XT plus one. So we're still operating in what the true next state should be based on the dynamics. And so here is where the noise is added.
+
+Yeah, sure. Okay, yes.
+
+Yes, and so then this pipeline is just scripted. Now this is some duplicate... So now what is... So, that XT there is not actually an XT, it's a YT.
+
+I guess we have some X-naught for initial conditioning. Yeah. Yeah. So... Well, okay. X-naught to, like... Xt-1 if this is like swing up, because you know there's only noise added to the EQR.
+
+And what is being plotted here is you're plotting the y's, not the x's.
+
+So the u is computed as a function of the y, not as a function of the x.
+
+But you're computing the L2R, you're not computing L2G, you're still computing L2R.
+
+Again, the same thing.
+
+But the solutions to these are different in the sense that here, these are these things, V and W, VT, WT. This is all deterministic. So here, to compute, your optimal control is computed in terms of conditional expectations. So it's OQR and not OQG. And so you're not telling the model that there's a noise. You're giving the model intentionally something wrong.
+
+So you're pretending that yt is actually xt. Understood.
+
+When you are doing the ground truth trajectories, those are not actually ground truth trajectories, because that's not actually where the model is.
+
+That's not actually where the pendulum is. It's just what you're telling the model where the pendulum is.
+
+The control that you input...
+
+So this is all, like, we haven't even gotten to the model. This is the controller level. Right, right, right. So this controller has no knowledge of XT. Right. It only sees YT, and it doesn't know that YT...
+
+It just receives this, and it does LQR. And you literally just plug in the formula for it. You plug in, and so basically, this is just whatever gate, P and K, that you've computed from LQR, and you're just multiplying those. Thank you.
+
+And I guess that's why when you look at the control sequence for an LQR, it's like, you're maintaining this kind of, like, upright, but the magnitude of the control is no longer decaying to zero. It's kind of like jumping around from like negative to positive and tens.
+
+In your current version, though.
+
+It's not decaying to zero because you prevented it. The state from decaying to zero.
+
+But the interesting thing, though, is, so, you know, before, what we were seeing was like, you know, control sequences that would do something like this, decay to zero, and now the model is seeing, you know, let's say, like, this is where it switches to,
+
+Now it's kind of saying something like, you know, this, where, you know, it's jerking around and it's making, right? So when you do...
+
+It almost makes me think that it's what the true trajectory would have been if I didn't inject the noise into it. So, for instance, you know, this is the ground truth of what it saw during training.
+
+This is context 1, for the one that was overfitting, or overfitting, if that's what it was doing. But yeah, I thought it was crazy that it was so smooth. Did not see that during training, but I guess implicitly it was learning. Well, I mean, the thing is that it is, it is seeing.
+
+In some sense, by adding the noise, you're protecting it from decaying to zero. And so what it's seeing is much more consistently that u is equal to k times... And now that state is not decaying to zero, it has a lower floor of 0.03. Right, the noise. And so it's just seeing that, it's learning that k. And so now when your true state is decaying to zero, well, you know, k times zero.
+
+I think that's what's happening.
+
+Basically, by doing this, you've come up with a different way of handling the decaying to zero issue than the scaling thing that we were thinking about. Because you're getting at that thing. So this is extremely cool. Yeah, yeah.
+
+Your data cannot go to that 10 to the minus 8 that we were seeing, because it's always at 10 to the minus 2. Yeah.
+
+Very cool. And the noise is only on the theta, or is it also on the expansion? It's on the entire state, so I think theta and x. So theta, theta dot, x and x dot, all of them. And so you're adding a component, so you're normalizing. Is it like 0.03 in all four directions? So the entire state gets added.
+
+So it's four engulfions. So you're drawing from a normal 0, 1 four times and then multiplying it by 0.03? Yes. Yeah. It makes an entire tensor, the shape of the...
+
+And rand n is rand normal? Yes. With mean 0 and... Variance 1. Variance 1.
+
+For instance, what I just showed you, this context 1 that was stabilizing, so I was like, okay, let me just look at an earlier checkpoint to try to get nice behavior but not too nice. So I looked at this, I think this step here was like 30,000, which is way earlier in training.
+
+It hadn't even decayed all the way to zero. And yeah, none of the context ones stabilize, but there are some really interesting ones where some of it... Okay, so for instance here. You know, this is where you kind of have to swing up, kind of cut off here and switch to LQR. And this is context one, and it stabilizes, but if you notice, it finds its own way to stabilize. Like you see it stabilizes here around like 250, and then...
+
+So you're giving it the same trajectory that you gave in training? You're giving it the same system that you gave in training? No. It's a test system. Okay. So what do you mean by find his own way? So, for instance, like if you... Maybe it would be helpful to look at the video.
+
+So it does one, and it swings up and around, and it catches the air. So that's the ground truth. And then for context one. Like you see how it already like swings over and it but it finds its like own way of stabilizing it like it's not the ground truth way like what it should have been but it's like some
+
+The ground truth, like, you know, what we're expecting, based on the controller that we've designed, we're expecting it to follow this trajectory where it'll swing back and forth, maybe go over once and then stabilize. But it doesn't follow the exact trace that we expect it to, but it's still...
+
+But is this pattern followed for every single pendulum that you have, every single mass and weight and length? No, so there was always... So this is a different mass and weight, so why do we expect it to follow this trajectory? Wait, what are you asking? So these are two different pendulums. No, they're the same. So the jerky one, this here is what we want it to do. And then this is for context one. So it's the same pendulum, so how is it a test system? Because you've seen it before.
+
+I'm confused, right? This is an inference. This is an evaluation script. So, right. It finds a new system that's in distribution, runs the ground truth controller, and then runs the model and we're comparing the two. The controller versus the model for that test system.
+
+I see, I see, I see. So you're saying this is a test system and this is what our controller would have done. Yes. Exactly. I see. And this is for context one. I see, so it's doing a different kind of control than what's... And it's stabilizing, but it's not the trace that our controller would have said it would have to do. No, I understand what you're saying. Yeah. I understand what you're saying. I see. And it doesn't do this for all of the trajectories, but...
+
+So the other ones weren't the same as well? Yes, I think six and then seven. I think it doesn't have this one.
+
+Yeah, so you see how it's kind of, this is, this is here means it like stabilized, but it's like, you know, way different from like stabilizing on that first. Yeah, it's kind of like it's swinging around, swinging around, and it's like, oh, I'm upright enough to kind of stabilize it.
+
+Like it finds it's, so this is also different. This is doing, this is different, like these are two ground truth controller, and then the model are doing different things. Yes. Do you have ones where they're doing the same thing? So we're in this trace and that trace will be the same thing.
+
+Oh wait, no, not for this checkpoint because that was before. So I guess that's what I meant by overfitting, right? This stabilizes for context 1.
+
+They're always different, basically. It's like the model has learned something that is different from what the training model was. Not if you give it enough context. Is that what you're asking? Um, so... So if you give it more context, it looks more like what you've trained it on? Yes. I think most of them, by the time you get to context 30 or so, it looks like what our controller would have done.
+
+And I think, yeah, so for instance, this example here, by context 30. But in context one, they all look different. They stabilize, but they all look different. They don't always stabilize. Sometimes it'll stabilize, and then sometimes it's just wrong.
+
+And at context 30, you don't have yet a way of checking uniformly whether they're stabilizing or not. Like an automatic way of saying we tried 10,000 systems and then 9,000 stabilized. Not for the inference. Not for the inference, okay. We should implement something like this now that we have stuff that's actually working.
+
+Okay, so can I see like a context 20 or 30 thing? Yeah, so... Let's see context 10 and then context 20.
+
+Stabilizes. So ground truth is like. Just put them side by side maybe.
+
+Okay, so ground truth, this is, you know, swing up and then it switches to LQR pretty early, like it stabilizes like very early on versus here, doesn't stabilize until the very end. So it's context 10.
+
+Context 20. Same. Kind of looks similar to context 10. And then context 30.
+
+It looks pretty much like what it would have been if I didn't inject noise into the data. You know, switches in the exact same place.
+
+Yeah, that's really it.
+
+So, okay. Yeah. So, yeah. We're in business now. We are in business. So, Aidan and I were just talking, and we were trying to figure out what's next. Like, we can try to do the mounting car. Yeah, I think basically we need to now do this for, like, four or six different systems, right?
+
+Okay. And say that, like, this is now a replicable pipeline that we have.
+
+So Aiden actually set up, like got the mounting car stuff working and found a controller. Well I just made like a fake. It's like a bang bang. It's like a fake controller. The mounting car has the discrete mounting car and the continuous one. The discrete one, I don't know if it's almost like too easy because it's just doing You just push it left or right and you just go to the flag
+
+Okay, so let's look at this other paper, this safety control DIMM that they had. Because they had a bunch of things, just look at safety control DIMM and DASCHAR.
+
+Yeah, B-A-S-E-R.
+
+Maybe the paper is the one that has the description of what tasks are in there.
+
+I wonder if it's worth picking and seeing if we can do a couple of these, but I guess reading this introduction, we might want to just pick one or two also. So from just the opening iGEM first, so mount and car you think is too easy, possibly, what are other options? There's also the Acrobat. The Acrobat.
+
+Yeah, it's a little complicated. I will say the MIT under-actuated did already design a swing-up LQR controller for this. It always did.
+
+We can, yeah. I mean, you know, the control is already a design. It's just a matter of explaining it. And tuning it so that we can generate data.
+
+And you got to make sure it works for like different initial conditions and stuff. Yeah, the tuning of the parts. Yeah. Yeah, that's tricky. Yeah, that was the hardest part with the carpool.
+
+I really feel like we should try this AcroBot. It feels like the next natural thing to try.
+
+They also have some Majoko environments as well, but I think they're a little too complicated.
+
+I mean, these two are basically the same that we just did.
+
+Why don't you start with Acrobot?
+
+And then I guess there's two directions that I can see this going in. One is showing something of the nature of where... Look, we take something, we pre-train it on inverted pendulum. And then you adapt it. But then you show that it can learn acrobat. In context, maybe. I think that might be hard. Post-training? Yeah, but you can fine-tune it to...
+
+Or you train things with a mixture of different systems, and then...
+
+Not only complete the goal, but figure out what system you're even talking about. All the cool papers we've read so far do something like that where they train, they pre-train on something different than what they actually do imprints on. That's really interesting.
+
+So yeah, so the next task, Emily, for you is to really go into a paper reading mode.
+
+I will say, maybe tangentially to the project I'm working on with Claire has kind of evolved into this like probabilistic verification of like learning based reachability, but we've been reading a lot about like just verification methods when you kind of have these learning components in the loop and saying something about how much you trust its output or how much confidence you have that the output is going to work.
+
+I think that could also be an interesting thing. If we have this model that's trying to do control, maybe some sort of verification associated with how much we trust the control. I guess for more like... Great to tie this in, right? Yeah. What happened to those? You pretty much have meetings with Claire, right?
+
+I think there are the two things. And then I think that there are some interesting investigations to do around, like... What checkpoint is this actually starting to work at?
+
+How long does it take for it to actually... Kind of parallel to the questions that Sultans have been asking, right? How long does it take to actually learn these dynamics?
+
+I'd be curious, is there an emergence here? Like, you know, Selton's seen an emergence in his. Mm-hmm. But for that, you need a way of evaluating your controller person.
+
+If you read those papers, look at this control safety gym and see what tasks there are. Maybe Aiden, since that's a UIUC project, you can take that on. You know, seeing what things from there we might want to test on. AcroBot, getting that up and running.
+
+So the other thing is to just basically develop a way to now programmatically see, like, what is our evaluation, right? So we need to be able to do the following, which is that... Once you have a test trajectory come out, develop a score for it. That score could be something as simple as what is the...
+
+And the ground truth now would be without the white noise.
+
+What if the model is more optimal than the ground truth?
+
+But that would allow the model to be able to be more optimal than it.
+
+The original LQR is designed for a particular cost function, right? The original SWF is an energy-based controller and it's optimizing something. So there's a cost function that is optimizing, and you want to look at the total cost that your model's controller is getting. That is the score, and I guess a lower score is better.
+
+Even for the swing up portion? Because, you know, that causes something associated with LQR.
+
+The cost is only associated with LQR. The swing-up also has a cost, or no? It's energy-based. Oh, okay.
+
+For the swing up, we want to see how closely you match the ground truth trajectory. For the QR, you want to see your cost function.
+
+What is the swing of control optimally? What is the equation? Do you have a reference for that?
+
+Yeah, so what it's doing is this, like, this e-tilde is the current, like, energy minus the goal energy. And then there's like... What is a goal energy? What does that come from? The goal is 0-0. The PD control of the card itself.
+
+Did I guess?
+
+You guess you just have to have two scores for the two different parts? The only thing is... The... You know, the way we're doing context is how it's moving like from the initial condition like, you know, so if I'm evaluating the models roll out, it'll be less points that I'm evaluating the longer the context is.
+
+Context 50 is how, like, when you say context 30, context 50, are you only seeing Swing Up? Are you only seeing LQR? How much is that context? You're seeing the first however many points. So if it's context 50, you're seeing the first 50 points. Somewhere around 70, 80. Like it's never seeing LQR in context.
+
+So maybe swing up is not even something else.
+
+We're getting to seeing some of that, right? It's saying majority, I'd say.
+
+I guess the most that it's seeing is the first big action that the carpool will take.
+
+I mean we could just compare it to the controller and then if it happens to be more optimal than the controller then we could just like reward it something like through the The score, like, so if it perfectly mimics, it could give a score of like five. And then if it is a little bit better, we give it like six or seven or something.
+
+I feel like you would also have to generate, like, the noisy traces as well as the non-noisy ones and then compare it to the non-noisy trace. Yeah. But you're just adding a... you can do that. Well, I mean... Not necessarily, because after you add the noise then you use LQR to like stabilize it. Oh, I see.
+
+But, I mean, we could do that. We could just pair it. Oh, but, yeah. Yeah.
+
+For now, let's just generate two scores. Let's generate two scores. L2 for swing up. Yeah. Loss cost for LQR. And then you can add them together if you want. I'm going to generate one score.
+
+But I think just thinking about these two different metrics, there's two different things that we're looking at. Justify that context is actually helping if, like, the cost decreases as the context increases because there's less points that you're... Well, you have to look at an average of the number of points, right? So you look at the average cost of the pill.
+
+Now I have, if I have 100 points of swing up, then I have my...
+
+If I give 50 of them as context, then I only take the score is only computed on U51 to U100.
+
+This brings us back to the question of what is the baseline. So now if you look at your DMD-based controller, what is a controller? What is the best that a data-driven controller can do, given only 30 points in context? That's the trilogy that you have to plot as a comparison to this.
+
+That's the best that a controller that has exactly the same information as this controller can do.
+
+We have a pie-eating context for the report. It's more pie. You do something good, and I was like, here are 10 other things that you have to do. 15 other tasks. But no, this is really good. I'm just glad it works. This is incredible. This is so great.
+
+I'm so thrilled. You guys should be very happy and very proud.
+
+In the running, basically. Yeah. Okay.
+
+And you know this is also like your working model was with the increased weight on the LQR. I took that out. Oh, no weight? No weight at all? It's all weighted the same.
+
+Yeah, that's good.
+
+We can do kind of both.
+
+It's just like an if statement. So I calculate the energy and then I literally just have like a like a nested if statement. If the energy is less than the goal and the velocity is less than zero, then we do this. Okay. Where can you show me the controller?
+
+This is the controller. No, no, I meant the video. Oh, the video.
+
+So this is with random initial conditions. And here you might really want to have some kind of optimality in the sense that you want to be able to do it with. Minimum energy, right? Yeah.
+
+Yeah, it's literally just like... Just injecting energy. I mean, sure, why not do it, right? You have it set up and... Yeah. What does the standard controller people do for Mountain Park? I found a couple or like one controller that use it that was like deterministic. It wasn't learning based, but it was like highly.
+
+built for just the one system. So a mountain car doesn't allow for variation in the parameters, so the mass stays the same, and the initial velocity, the initial position. So I had to write a wrapper around it to actually be able to sample the initial conditions.
+
+But people have built these optimal controllers for the one that doesn't have sampled initial conditions. But I'll show you one of the equations. Um, I had it pulled up earlier.
+
+But maybe that's just... What you're saying argues to me that maybe we shouldn't do Mountain Car. So, like, this is their policy. It's like, they push to the right when this inequality is true. But, like, all these values are, like, very specific to just that system.
+
+Like, this 0.38 I know is the...
+
+Yeah, we can do Acrobat.
+
+I'm really happy. I'm really happy. I'll have to send Alex the videos if he doesn't come on Wednesday. Yeah.
+
+So just as a heads up, I'm not fully certain yet, but I'm actually thinking of taking a vacation next week. Fun. I'm not taking a vacation this summer, so we might just take that week off. Okay. So I might not be available to meet if we do end up doing that.
+
+Okay. That's exciting. Yeah, I'm really excited I'm doing vacation. Yeah. Hayden leaves at the end of next week. Oh, you leave at the end of next week? Yeah. Oh, okay. My school starts on the 26th, I think.
+
+Okay, Aiden, so we need to have you ready to give a poster. Yeah. Okay, so you need to make that poster this week. Yeah. Okay, so what are you going to do for this poster?
+
+Can you get me a draft of the poster?
+
+Do you want it? Yeah, Wednesday is more... Or maybe...
+
+The poster is due on the 10th, just for them to print it.
+
+I think the following would make for a good story. I think you can have a couple of slides just describing the problem.
+
+For example, the UIUC paper that you read from Peshawar University.
+
+This is in Transformers.
+
+Maybe the Ken Goldberg paper and the Pavone paper. Yeah, Pavone is good, yeah.
+
+Here are some videos of things that work.
+
+Recording in progress. So, right, the greetings. I just ask, you know, isobashii desu ka? Some of you like that. Andrew-san, are you busy right now? Andrew-san, are you busy right now? Ryu-san, are you busy now? Yes, I am very busy. That's good. How about you, Yan-san?
+
+Mr. Yan, are you busy? Mr. Yan?
+
+Are you busy right now?
+
+Mr. Wong, are you busy right now? Mr. Wong, are you busy right now? Yes, I'm busy. I see. If not, what can you say? No, I'm not busy. No, I'm not busy.
+
+Not at all.
+
+Won-san, how do you say, not busy at all?
+
+I don't remember. No, I'm not busy at all. Zoom, there's filter, pretty well, so we don't really hear much other than your voices. So as you see, this is a briefing part, right? So you get questions, for sure. Isogashii desu ka? So you have to give a good answer, right?
+
+Yes, I'm busy. No, I'm not busy. I'm free. I'm very free. So this is a greeting part. So right, I think it's not too difficult to prepare for this. Hi, next part, Tanaka's last, oh sorry, your last weekend. This is where you must prepare, right? Again, what do you need?
+
+We've thought of so many methods of adding noise to the training data, besides for just adding noise to the training data. I've tried adding noise before, but it wasn't like, injected it into the... He was very busy. Isogashikatta demo tanoshii desu. Tanoshikatta desu. Isogashikatta kedo tanoshikatta desu.
+
+That's okay, but right also I want you to use TEI form. That's also important to show that you can use it. Again, don't care about the truth. Don't care about the reality, right? You have to use TEI form. So... How about you, Yana? How about you, Kumato?
+
+Last weekend, I woke up early and... No, no, no. Adjective first. How was it? Adjective first. I prefer using the example, I walk in a koan and... The koan is wide, beautiful, and... Again, you have to summarize your weekend using adjectives, okay? So, don't worry about the kouen. We are not asking about the weekend for the kouen. You need two adjectives summarizing your weekend first. OK? Kimo-san, dou desu ka?
+
+Umatsu was very busy. Yes, he was very busy. Busy. Isogashikute taihen deshita. Right, isogashikute taihen deshita. Also, be careful because na-adjectives and i-adjectives have different form, right? If it's i-adjective, you have to say isogashi. Isogashii becomes...
+
+What's the rule for making a K-form? Isogashii becomes Isogashii kute Tanoshii becomes It's good to have fun. It's right as it is, but it's a big deal.
+
+If you say たいへんです or たいへんでした, that sentence has to end there, right? And take home with you when you don't want to finish a sentence, right? So, taihen de, ma isogashikatta desu. Something like that. Again, i-adjective and na-adjective. It behaves differently in perform and also in the past tense, right? And we are checking that. And the same test comes in your...
+
+Final exam. Again, we check if you can conjugate adjectives and verbs. For both, you need te-form and past tense. I'll be here both lunch and dinner. How was the weekend? The weekend was fun. 楽しかったけど。
+
+Aug 1 2025:
+Summary
+
+### Current Model Performance
+
+- Model shows good performance in following ground truth during early phases
+- Videos comparing ground truth with model predictions (context 10, context 50) show close tracking
+- LQR phase stabilization remains problematic despite model understanding the switching mechanism
+- Strange behavior observed: context=1 performs better than longer contexts, contradicting expectations for in-context learning
+
+### Training Approaches
+
+- Current approach: training with increased weight (100x) on LQR loss
+- Halfway checkpoint shows promising results but not fully resolving stabilization issues
+- Previous fine-tuning attempts by upweighting LQR loss didn't show noticeable improvements
+- Loss values in swing-up phase dominate over LQR phase without proper weighting
+
+### Potential Solutions
+
+- Consider time-based weighting where swing-up loss weight decays over time
+- Possibly implement piecewise weighting that changes when label switches
+- Alternative approach: use two separate models (one for swing-up, one for LQR)
+- Modify controller to allow switching back to swing-up if stability is lost
+- Generate synthetic LQR traces to replace existing LQR trajectories in training data
+
+### Model Architecture & Training Resources
+
+- One researcher's model is approximately half the size (6 layers, 4 attention heads vs 12 layers, 8 heads)
+- Training takes approximately 70 hours for the smaller model, 40 hours for the larger
+- Using 3-4 GPUs for training, with potential new hardware coming soon
+
+### Action Items
+
+- [ ]  Complete current training run with higher LQR loss weighting
+- [ ]  Evaluate halfway checkpoint and final model performance
+- [ ]  Investigate why the model performs better with context=1 than with longer contexts
+- [ ]  Consider modifying the controller to allow switching back to swing-up mode
+- [ ]  Update code repository to ensure everything is current
+- [ ]  Prepare evaluation results for Monday's meeting
+
+Notes
+
+### Agenda
+
+What are the topics to be discussed?
+
+### Notes
+
+Add any notes to provide additional context and details
+
+Transcript
+
+Yeah, I have some video. I mean, the videos don't even look that much different than when the data set didn't have. So it's not stabilizing. What is the MSE though? What do you mean? For the training? Yeah, is it accurate? Did you plot MSC versus context or anything? I don't really trust those points.
+
+I mean, yeah, I'm sorry.
+
+I think it's this one.
+
+Yeah, only reason I don't trust these plots is because the start position changes with the context. So if I'm taking the MSC over like a smaller sequence. versus like a longer definitely reason why I don't trust these spots but um the videos I mean I was even looking at the
+
+The plots for like the test systems and yeah, I mean, they don't look that much different than what I was seeing before. So, like, here's ground truth. And then, let's say, like, context 10.
+
+You know, it's doing the same thing where it catches it and then... Yeah, it's not bad though. Yeah. Yeah, it's really close. Yeah, we're so close. Yeah, I mean, I think all of them are close. Like, it's, you know, it's... Let me see. Here's another example.
+
+And is there improvement with larger contexts? Wait. So, ground truth.
+
+Oh, wow. That one's ground truth. And then context 50.
+
+I mean, that's pretty, it's literally like a one-to-one of the ground truth. Yeah, I think it's just annoying me that it's not... Holding it there like I can't believe it did that like extra spin because that's kind of like an inaccuracy by the ground truth, right? Yeah, or I guess
+
+The first spin, like the velocity was too fast to switch to OQR. Yeah, that's interesting.
+
+Yeah, so fine-tuning I guess is just the next step. I mean, we fine-tuned earlier and there wasn't any noticeable improvement, is that correct? Um, yes. So this particular model, I tried fine tuning on this by upweighting the LQR loss. And the performance was not different at all. That's where all these different ones are. And in the base training, like, like the pre training there was.
+
+The loss is the same, or is there a weight on LQR? I think for that model, let me double check.
+
+Yeah, so it was upgraded.
+
+Actually right now I'm retraining the exact same way and I think I made the weight like 100. So that's what's currently training. If that doesn't work...
+
+Yeah, it doesn't make sense how it could not work. Oh, one thing I was thinking, so when I was thinking about fine-tuning... This model, there's always the idea that like being strategic about whatever checkpoint that you're fine tuning from because if you're kind of stuck in like this local minimum then
+
+It's not getting out of that. So that's what made me retrain it with just increasing the weight. I don't know if you have any thoughts about that. Yeah, so you're asking like, which checkpoint? I guess when it comes to fine-tuning... Knowing what checkpoint to choose because I guess you don't want to choose one that's too good such that it's like really fitting to your training data and you're kind of stuck in this.
+
+Welcome in. I would say wherever... Like, this is not very, like, quantifiable. Like, these aren't, like, numbers. But in the videos, wherever... The model is getting, whenever the model finally understands the switching, when the switching happens, then I think fine-tuning after that, just completely getting rid of everything after that. Well, not getting rid of, but fine-tuning on top of.
+
+Everything after that, I think, will be better. Because that switching is the main thing that we accomplished with this new model, is that it's actually being able to... switch correctly, which is huge. Yeah. Even for the videos I just showed you, so that was like the final checkpoint. I actually looked at one that was halfway.
+
+And even even halfway through training like it's able to get like the switching Yeah. So, I could keep digging at that, trying to figure out where to fine tune but yeah as of right now, a model is training with higher weights on the LQR loss. And I actually just evaluated it. It's maybe almost halfway done. Yeah, not even halfway.
+
+Let me see. So ground truth. Yeah, these are the same test traces. And then like context 30.
+
+Yeah, so it's not. Oh, oh, oh.
+
+It actually looks a little bit better, doesn't it? Okay.
+
+Hold on, let me look at another one.
+
+And so this is like, after, this is halfway, right? And this is halfway? Yeah, so this- Yeah, it's like halfway done. It's still like, what, like? 9 million trajectories left. So it should, I don't understand how it's not learning it. Because it seems like it's learned everything, really.
+
+That it needs to. It just needs to finally get that LQR.
+
+Yeah. Yeah. Yeah, I think that's it. That would be maybe a good stopping point.
+
+And then fine-tune from there. Are you going to fine-tune on new data, or are you going to stop it? Do you even know what portion of the dataset has not been trained on yet? Yeah, the chunks actually coincide one-to-one with the pickle files. Yeah, doing fine-tuning on LQR data with 9 million trajectories, I mean...
+
+It should definitely work because the model that I'm training is LQR only and it's able to get it with a reasonable amount of training data. Yeah, well, I'm not halfway done yet. But when I'm halfway done, I can check to see. I'll evaluate the halfway checkpoint. Did you ever evaluate the training that was running before?
+
+Yeah, I did. And it's like identical to when we tested it. I tested it at 4200 out of 6400. And then when it finished, it was literally all done before. But is it that same weird context? One stabilizes and the other ones don't? Yeah. It's like the exact same.
+
+That is so weird. I don't understand that.
+
+It's almost like when you give it context one it just kind of like rolls out something similarly that it saw during training but I guess I don't know if the more context that you give it, like it's confused. I just don't, I didn't understand that.
+
+Yeah, yeah. Context 50 is fair.
+
+Yeah, it literally makes absolutely no sense. It should be like pretty linear, like the improvements should just go up. with the higher context, so I really don't understand, and then I gotta do a lot of interpretability to understand what is actually.
+
+So I'm going to try to log off everything I can about everything and see if I can notice something with my eyes. And some... I don't know. I really don't know. Yeah. Because I'm using your evaluation script. The only lines I changed was the file path.
+
+But I guess when that finishes training, you can start trying to do the... A model that does swing up, like filter out the same way you did for LQR in the midst of doing all the interpretability stuff that can be going in the background. I was also thinking, like, your model already has the swing up and the switches, so we could just cut off your model once it predicts the switch.
+
+That actually might be better. Yeah. That actually might be better. Because if we, if I... Oh, well, actually the training data would be fine. Because the model, if I train just a swing-up model, it's not going to understand what the switching condition requires. Like low velocity, and maybe we'll get the region just right.
+
+The training data shows it. But your model is a little bit more intelligent. I think that could always be a cycle. If we can't get the one model doing both. Yeah, the end goal is to get one model to do everything. But I guess hopefully if that works then we'll at least have two models that are hopefully can work together in conjunction.
+
+I don't.
+
+I could also, because I'm just segmenting the trajectories, so I could generate data. It's using my LQR model, like generate LQR traces and then replace those in the training data. And then... Because I had read a paper a while ago, this was about just like transformers in general. But this is, if you know what pi zero, it's like a, it's a pretty, yeah.
+
+But there is much more complicated than the pure transformer, but they said they noticed that training on worse data and then fine-tuning on perfect data. I was thinking maybe I could generate traces with my LQR model and then one for one replace the LQR trajectories with those ones.
+
+And then we can train on that data, and then we can fine-tune on the ground truth.
+
+It could be interesting. That's going to take a long time. That's going to take a long time. Like to generate the trajectories and then everything is going to take a while. I think that should just be like a last ditch. It will help the model like maybe understand like the dynamics a little bit more because the LQR model like the LQR only model
+
+It's showing some understanding of the goal and the dynamics because it's not letting the pendulum fall, but it's not mimicking the training data. Once we get to the final time steps, it's doing the oscillation, which is not present at all. Yeah.
+
+If you look at the control actions, it doesn't look similar, honestly, to the ground truth, because the ground truth decays to zero. But then the control actions for the LQR model are not decaying. They just go into that oscillation at the end.
+
+So it could be interesting to see if another model would be able to learn the same way if we try to force it to learn that way. Yeah.
+
+And it's also, like, that's a little less complicated, I think, for the model to learn because to get the controls to decay to zero, like, you have to be really, really accurate. Because the naive solution to the cart pull just has it going back and forth, and oscillating at the top. But then the optimal solutions, like LQR or something,
+
+It needs to be mirror specific to learn that really precisely. I'll see if I can find it.
+
+That was just like a random thought that I had. I don't know if that would actually work in practice.
+
+Okay.
+
+I guess the only thing about having two models is trying to think about what that means. In terms of like because this whole thing was for like in context learning right and if we kind of have two models doing two different things then.
+
+I feel like that would have to be argued strategically. And my model is showing better improvement in context one, which is like the opposite of context learning. It's actually like in context unlearning or something. Yeah. Oh my gosh. Hopefully, hopefully.
+
+Filtering out the bad traces helps your model more than it helped mine. It actually did nothing for me, so Yeah, maybe since they're shorter trajectories it might have a bigger difference
+
+Because there's not as much good as there may be. And all the failures would be in the LQR portion. Well, I guess the swing-up's there too, but... Yeah, I'm also going to... I'm going to look back at the controller. I've been putting off doing this because I really don't want to tweak that controller, but...
+
+You know, the way that is, is it swing up, it goes LQR, it doesn't go back. Yeah. And you just suggested on Monday, maybe thinking about letting it go back to swing up if it needs to. I have not been wanting to do that, but I think I might have to. Not only are we requiring the model to get the control action right the first time, but it's also just a failure if it doesn't. There's no trying again if it misses it.
+
+Yeah, that's definitely interesting.
+
+I don't know what the model would... Maybe that would work. I don't know. It would see more switches. So... It would have maybe more data. I don't know. Because there's not really that much data, right, that doesn't stabilize. Yeah.
+
+And even like, so the way that I'm doing inference. Once the model switches to LQR actually don't let it predict the label anymore. I actually just keep it because at that point like this is just out of the training distribution. I didn't see that but before I did that the model would actually switch back.
+
+to zero, like at those points where it would fall from upright. So I feel like the model was like trying to do that, kind of, but like it also didn't see that during training, so that's why it wasn't working. Yeah, I'm gonna look back at the controller and see if I can easily tweak it.
+
+Well, I think I'm kind of optimistic. I think that the just increasing the weight on the L2R should, I mean, as long as the loss is still decaying, it should mean that the model is like actually learning the L2R. Yeah. Okay, yeah, yeah. These are the videos that we just looked at, actually. Well, this is halfway with downward trending.
+
+I mean, it looks pretty good. Well, it's not bad. It should be prioritizing learning LQR. Any improvements would probably come from LQR. I want to know, I am kind of curious though, like what the difference is in the loss value between the swing up and LQR.
+
+Because if it's like times, do you know like what the order of magnitude is? For like during training? Yeah, yeah, just like typically what... Well, I guess it would change as training progresses. Well, it's true. Because we know the swing-up dominates the loss without a weight. But like, how much does it actually dominate?
+
+I guess you would have to look at like the magnitude itself because when LQR switches, you know, like once you kind of get to like trying to maintain upright, I mean you're looking at control somewhere between like 0.3 to like 1e to the minus 2. Versus like that first action when it switches is probably like a little bit big. It might be like 10 or something like that before it decays down, so.
+
+I just feel like weighing it up all the way to 100 should do something. I think actually what Darija said might be the best. is having a time-based weight on the swing up, so not even a weight on the LQR, but have the swing up loss, like its weight decay to zero as...
+
+Time progresses.
+
+Because then, no matter what, in the LQR region, the loss is always going to be prioritizing LQR. If we just keep bumping up the LQR weight, then we could at some point just completely overshadow.
+
+Yeah, and I'm also too scared to like change too much stuff because it's like getting that switch right and I...
+
+Yeah, that is true. But is there a loss for the switch as well? Though I guess the only indication would be like the loss on the labels. Yeah, so, I mean, as long as the loss on the labels has the same weight, I think it should still run that way. Okay.
+
+Because we would only be decaying the swing up, so we would still be getting the same penalty for not getting the, uh...
+
+Yeah, I mean, maybe you could even have like a piecewise weight that switches when the label switches, but... I think that would be weird for the model to see, like it just sees like a drastic increase in or decrease in loss just randomly. I'm pretty sure that's what I'm doing now though, right? If I'm putting a higher weight on the LQR.
+
+That's piecewise, right?
+
+Oh, I guess. Wait, I'm trying to think. Oh, yeah, yeah, I guess it is. Yeah, no, that's true.
+
+Yeah, so maybe we could do... Yeah, I don't know. I don't know. It might even... Okay, maybe I will let this keep training. I guess it'll be done tomorrow, but... It might even be like, because it's not just about putting a higher weight on LQR, it's really about putting a higher weight on those values that are really, really close to zero.
+
+And the entirety of LQR begins with a pretty big value. You know, when it does that first kind of jerk to catch it, that value is not close to zero. So you're also like weighing that up as well. Yeah, yeah, that's true. So yeah, maybe it has to be like the last 200 points of the trajectory as opposed to like...
+
+the entire LQR portion of the sequence.
+
+You could do the weight as one over the control action. Or like the force. Yeah. Like then when it's like a high, well, that would negatively affect, I, oh, you can maybe say as long as the denominator is less than one.
+
+Right, because these values are really small, right? Like they're less than one. So you can say once the denominator is less than one, then you can apply this weight of one over the control action. It'd have to be like an average though since it's for the batch, but something similar to that.
+
+OK. Let's see.
+
+We're making a note.
+
+Yeah.
+
+Yeah, it's interesting. There's definitely a lot of consideration, a lot of things. The good thing is that there's a lot of different things that we can do. It's just constrained by how much training we can do because it takes a long time. But Sultan asked if I wanted to get on the server.
+
+It has been edited to include proper punctuation. I mean, we shouldn't be training at the same time on that server anyways. It's going to make both of our progress slower. So I think you should just keep using it. How long is it taking you normally to train?
+
+It's like 70 hours. Okay. And my model actually, my model is actually smaller. It's smaller than your model as well. I've never told you. Yeah, I never told you that. But I'm pretty sure, because, let me see.
+
+Wait, hold on, let me look at this.
+
+Oh gosh. Hold on, I gotta figure out what the model ID was on this recent one. I logged it, sorry.
+
+Okay, well, I'm out.
+
+Well, I'm going to go to Waits and Buyers. I'll see what I can do.
+
+8B40
+
+Yeah, so my config, yeah, so I have six layers and four attention tags. Okay. I think that's smaller. That's smaller than yours. How many layers? I have 12 layers, 8 heads. Yeah, so it's like, yeah, it's half the size. Yeah. It's half the size in both, in both these things. And that's, that takes 70 hours. So.
+
+I don't think training time is like directly proportional to that number of layers, but I would say probably maybe like a 30% increase in time. I'm also using like three GPUs. Yeah, I'm only using one. I'm actually getting another GPU. Well, I'm getting a 5090, which is a fairly strong GPU. So, I should have that in a couple of days. And then, it should speed up my training time.
+
+It's going to be over double the speed. I guess for Monday... Let me look back at my notes. Just in time. I'll be checking to see what Grigio asked me to do.
+
+Yeah, I guess for you just some evaluations of the current model that's hopefully if it's not finished just whatever checkpoint you have by Monday. It should be done. Well, I actually don't know. But it should be done by Monday. It should be. It should be.
+
+Yeah.
+
+I think you can use all four GPUs.
+
+I was using all four of them the other day, and then Sultan has not been training anything all summer. And he messaged me the other day to free up some space so he could train something, and I was like... So I've just been back to using 3. But it's pretty quick. How long does it take for you to train?
+
+A little less than two days. Okay. So like 40 hours.
+
+Yeah, I mean, that's pretty, that's still pretty substantiating.
+
+Yeah, we gotta get this in context learning. I gotta figure out why my model is doing the opposite of in context learning. I think that will be my goal for Monday, is just try to figure out somehow why that's happening. It's really hard to actually figure that stuff out, but I should be able to find something, hopefully. Hopefully it's just like some glaring, like what Garija said, like some bug.
+
+Just some glaring bug that's just shining. Like the evaluation? Somewhere, hopefully. Anywhere there's just a bug somehow.
+
+Yeah, maybe in the evaluation, because I did have to write a little bit on top of to filter out the data. But I don't know how that could possibly impact anything. But yeah, I gotta, hopefully, fingers crossed, it's just something really small that just needs to be changed.
+
+Otherwise it's like completely up in the air. I don't even know where to begin to think of why the model could possibly be performing worse when given more ground truth. Yeah. Is everything in your repo up to date? If you update it, I can also... Come through it as well. At least the code.
+
+Okay, yeah, the only, yeah, I'm pushing the change right now, but the only change that I made was, because I didn't, when I merged your code over, I accidentally, uh, didn't comment out the cosine theta at the top. Remember I texted, I sent you a message about that. I was like, did you hear the cosine theta? I just, I just like...
+
+Copy and pasted what you had in your web file and it works.
+
+Yes. But yeah, my code there is up to date. Okay, cool.
+
+Well, fingers crossed. At this point, we're just throwing everything at it and see what sticks.
+
+Yeah, I already did.
+
+I guess a little bit on a different note. I know you're applying to grad school in the fall. Right. I may have said this before, but if you're writing any statements and you need. eyes or you want like some help with that I can give feedback. Yes, that's the greatest thing ever. Thank you very much.
+
+I very much appreciate that. So let me know. Yeah, I'm also, I'm probably going to ask, well I'm definitely going to ask Professor Erg-Guerrilla to write a letter of recommendation. She might end up having you write it. I've heard that's pretty common. Have I? We'll see, I don't know.
+
+Santiago, my roommate, he asked his PhD student, the one he's working with, and she said, yeah, I'll write it, and then they'll put her name on it, the professor's name on it. Nice. Okay, cool, yeah. We'll see. Yeah. But yeah, I'm going to apply to a Masters in the fall. Hopefully, I even.
+
+Because I'm graduating early, but it's kind of like, I mean, at UIUC, like, graduation is kind of like this, like, weird thing where you kind of just, like... You have to see if you can graduate like two weeks before you graduate. You have to apply for graduation. So, hopefully...
+
+Since I'm graduating early, I'm literally meeting the minimum requirements for everything to graduate. So my schedule changes at all. Well, maybe I might not be able to graduate until the normal time or at least like a summer semester, like an extra summer, but I'm still going to apply.
+
+We'll see if I graduate or not. Hopefully I will. Hopefully I will graduate as planned. Nice.
+
+Cool. Well, good luck. Let me know when the model is done, what it's looking like. I'm also, I'll test it halfway. Okay, cool. Yeah, let me know. All righty. Well, have a good weekend. Bye. Bye.
+
+Jul 29 2025:
+Summary
+
+### Meeting Overview
+
+The team discussed progress on training transformer models (GPT-2) to predict control policies for a cart-pole system. The focus was on understanding model performance issues, particularly with maintaining stability after reaching the upright position, and exploring potential solutions to improve performance.
+
+### Technical Approach
+
+- Using a modified state representation: [x, x_dot, cosine(theta), sine(theta), theta_dot] instead of including theta directly
+- This approach helps the model understand equivalent states (e.g., 0, 2π, 4π)
+- The control system has two phases:
+    - Swing-up controller to bring the pendulum upright
+    - LQR controller for stabilization at the upright position
+- The model predicts a scalar control value that applies force to the cart in the x-direction
+
+### Current Issues
+
+- The model successfully performs swing-up and switches to LQR at the appropriate time
+- However, it fails to maintain stability in the upright position
+- For the LQR-only model, counterintuitively, context-1 examples stabilize while longer contexts fail
+- Models struggle to achieve and maintain very small values (e.g., 10^-3)
+- Hypothesis: training data contamination with trajectories that didn't stabilize
+
+### Solutions Being Explored
+
+- Filtering out unstable trajectories from the training data
+- Weighting the loss function to emphasize the LQR portion
+- Potentially using separate models for different controller phases:
+    - One model for swing-up
+    - One model for LQR
+    - Possibly a classifier for boundary detection
+- Testing with noise added to the training data
+
+### Action Items
+
+- [ ]  Complete retraining the model with filtered data (removing unstable trajectories)
+- [ ]  Document the experimental ideas discussed for future exploration
+- [ ]  Analyze results with proper visualization (using log scale for values spanning multiple orders of magnitude)
+
+### Next Steps
+
+- Review results from the retrained model tomorrow
+- Continue exploring solutions to improve model stability at small values
+- Explore different context approaches for the transformer model
+
+Notes
+
+### Agenda
+
+What are the topics to be discussed?
+
+### Notes
+
+Add any notes to provide additional context and details
+
+Transcript
+
+Figuring out what to give the model in order to basically basically not trusting it to just take into states and actions and try to give it as much information as possible to do the in-context learning. So not only did we include like, you know, the labels for the controller, because, you know, we're kind of working with this, the switching controller from like swing up to stabilization for the cartwheel.
+
+So not only are we giving it the label, but we're also giving it like the distance that the current state is from the goal state, which is like, you know, upright. The controller that I designed, so the controller that I designed, not only does it stabilize upright, but it will also stabilize at zero.
+
+0 2 pi 4 pi like all of those are equivalent. So, you know, all of the training trajectories are not going to 0, like their trajectory to go to 5, 4, 5, etc. I don't really trust the model to understand that those are equivalent states. So what I did was, instead of having the state be x, x dot theta, theta dot, it's going to be x, x dot, theta dot.
+
+Cosine theta, sine theta, theta dot. So now all the cosines are going to one, all the sines are going to zero. So I'm not sure if this was set up the last time that we talked, but Aidan and I also got this set up for the The Mojoko AI gym simulation stuff. So, yeah, earlier or this past weekend, I trained the model with all of that.
+
+And I did some visualizations and the videos actually are promising. So I will share my screen. And these are simulations for the control design that you've done, or for the GPT predictions? The predictions, inference time behavior. Okay.
+
+Okay.
+
+So yeah, I just did 10 systems and one thing, the reason I say these are interesting is because the model will get the correct swing up and not only does it switch to LQR at the right time, but it also switches with the correct magnitude. The issue is the maintaining of uprightness.
+
+So it's like it, it does OQR, it gets down to zero and then it doesn't stay there. But, so just for example.
+
+OK, so this is a ground truth trajectory.
+
+So controller's pretty good. It'll kind of swing up and then it'll move the car pole back to zero. In the painting model, is it also car pole with... Card states as well, or just the poll? Card states as well. So it's the whole, all five states. Okay. All five states. So card position, card velocity.
+
+Cosine theta, sine theta, and theta dot. Oh, so there's no theta. Yeah. It's six, but it makes sense. That's five. Yeah, so this is for just one context example, like it's just saying an initial condition, this video.
+
+So you see how it like, and you can kind of see where it switches to LQR, but then it just doesn't stay there. Or you can kind of see it more closely if you look at the. So this is like the control sequence. And this jump here is where it switches to LQR. And even if you kind of, maybe I can do like a...
+
+Does it switch back to the swing-up? So the controller design, no. Once it switches to LQR, it better stabilize, or else it's not going back. So that's another issue. Kind of my hypothesis for why I think that it's not saying the controller is not perfect, so the data set actually might be contaminated with trajectories that didn't stabilize, you know, once it switched to LQR, maybe it didn't stay there and it.
+
+So that is my hypothesis for why it's not staying upright. And so now I've implemented some code to essentially get rid of all the trajectories and don't save us and it's retraining right now. What about having a control design that is a switching controller that can always switch back to swing up control whenever needed and then back to LQR, like dynamically doing it? Yeah, Gurita actually suggested that earlier this week.
+
+I think that, yeah, I don't see the problem with having that. I think it was just easier to do this because, yeah, that's kind of the only explanation I have. So yeah, even if you look at like context 20.
+
+And it does a little bit better, like it will maintain LQR for a little bit longer and then it will just kind of fall down. And that's pretty consistent with So, for instance, like, here's another ground truth trajectory. And then context one.
+
+And let's see, like, context 40.
+
+Yeah, so you can see like it gets it actually really surprises me that it's able to not only figure out when to switch to LQR, but have the correct magnitude for switching. It's just. Now we're trying to get the model to care about those really, really small values close to zero. Yeah, I've done some weighting in the loss function for the LQR portion of this lineup.
+
+And I tried to wake that up. That's currently training now to get those like smaller loss values to be a little bit bigger to encourage the model to learn those like close to zero. values how small are those x values getting to like e to the negative one or
+
+Maybe each is negative two. I don't think it gets any smaller than that.
+
+But that's a good question because I don't know.
+
+I feel like, and this is something that I've talked with Alex before, like, we have a fixed context that we run our GPD models and the maximum number of time points that you can run it for, right? For our usual models, we can run it for however long you want, and then it asymptotically keeps on getting closer to zero. If you run it for, instead of 100 time points, if you run it for 1,000 time points, it would keep on being closer to zero.
+
+But it looks like with GPT-2, and this is not a criticism in any way, I think, it feels like it would not stay at zero if we ran it for longer. It's consistent with the results that you're seeing now, that it does get close to where it should be, but then it elucidates away, or I don't know what it does.
+
+So if our training or if our expected values were like even smaller, like right now we're going from some higher value to e to the negative 2, 10e minus 5 or something, 10e minus 2 for now, but what if we wanted to Yeah. Yeah, so simultaneously while this is happening, Jerry also kind of brought up the suggestion of like
+
+You know, even if this is too complex, like what if we had kind of three models like one that's doing LQR, one that's doing swing up and one maybe even maybe not even a model for this, but some sort of like simple like classification that's predicting like the boundary.
+
+So Aiden has actually been working on like the training just a GPT-2 model that does LQR. By generating all of these traces but then just pulling out the LQR data. I think he probably ran into the same issue of like some of the not stabilizing ones contaminating the training data, but he has some pretty interesting videos that.
+
+Are a little bit counterintuitive. His context. One example is actually do stabilize upright, but it's the longer context that don't stabilize, which makes me think it was an issue with the training data. But yeah, he has some videos of like LQR actually being able to stabilize, so yeah, I'm not sure.
+
+I can show those videos, so let me share my screen.
+
+Okay, can you see my screen? Yeah, okay, so Yeah, as she said like So here's the ground truth video
+
+So you see it stabilizes. And this is only LQR, as she said. And then for context one, well, this one actually goes off the screen. So that's a bad example. Let me go to a different run. But for context one, it will stabilize and then it will bring it back to the origin and then it will just like oscillate there.
+
+Which is fine. It's not, this is not seen in the training data either like this oscillation once you get to upright. So it is like showing some learning of the dynamics. Like it knows the goal is to keep it upright and it does that. Sorry, so does the model predict actions for this controller for the pendulum only? That's what I understood so far, but does it also predict the actions for the cart?
+
+Yeah, in the loss function we are all in the controller. We have a force that forces the cart to be in the center as you're making How many values at each time step? It's just the X value for the cart. And then that force will swing up the pendulum. It's like the control itself is a, well, this is our QR. But even like the swing apart, it's like a combination of like PD control for the cart itself.
+
+Like that's what's controlling the cart. So there's just like some extraneous terms added to the work that does GPT to predict that controller as well or is it just there as all in the only control is the force in the x direction on the car. And so it has to, like, add forces in the x direction to keep it both at zero zero and to stabilize the pendulum at upright. Is the transformer predicted, though? Or do you have the, you said that it's a PD controller, and so...
+
+The rate constants, not the rate, the constants for the controller, are those fixed? Yeah. Always? So the GPT-2 is not predicting those. No, it's predicting the control value itself. Yeah. So like the ground truth for the entire system. And how many, what's the vector length?
+
+Five. Okay, so at every My question, so it's predicting five length vector at every step? No, it's predicting OK, the model itself, although it does predict the state, we're not actually using the model's prediction of the state. It predicts a scalar for the control. And then, you know, we take the control and run it through the dynamics and get the next state.
+
+And we're only doing it on control. Sorry, go ahead. Yes, yeah. So if it predicts only a scalar for the control...
+
+That scalar value is to control the pendulum, right? Not the cart. It's to control the cart. It's for both. How can it be for both? Like one scalar value for controlling the pendulum? Because it's like the dynamics are coupled for the cart and the pole.
+
+But the force itself is applied to the car just onto the car. Okay, so your system dynamics only has one input Yeah, yes
+
+I see, okay.
+
+And your B matrix, well, it's a nonlinear model probably, it's a nonlinear one, right? Yeah, it's nonlinear, but for LQR, I guess your B matrix is. Um, like you as a scaler, but your matrix is a two by one. Right. Or four by one. And the non-zero terms, because you need to control both states of the card and the pendulum.
+
+Yeah, so, um, yeah, so all the context ones for all of the runs have this like stabilization where they Both bring it back to the center, which is good. And then they oscillate at the top. But then once you get to like higher context, like any higher context on any run.
+
+It will like try to stabilize it, but then it first like it'll fail. And obviously once it fails, it's done because this is only an LQR controller, but it's literally for every single This is context 50. And this just like every single run, the higher context fail, but then the lower context.
+
+The context one, as we see, the controls are pretty good. I'm going to pull up the ground truth for this one as well.
+
+So we see the control like these are like pretty similar and it like goes to zero and then you know it does the oscillation afterwards. But if we look at, like, context 50 for the same run, it will, like, it looks like, like, the first 50 time steps are supposed to be, like, the same for both, but it doesn't really look like it's the same, you know what I'm saying?
+
+Like, right? Because if the context is 50, then the first 50 should be the ground truth. Wait, I think it is the same. I think the absc's are just off.
+
+You have negative values here, and you don't have negatives on the left hand side. Because it was like different. Let me look at the states.
+
+So, on the left is ground truth and the right is context 1. And then for context 50, this states, like, I'm pretty sure they were... They were different. Yeah, like this is different, right? I just don't know if you can compare them because the axes are so...
+
+The scales are so different. Oh, but it's still 500 points and close to zero. Yeah, all in the Y. It's just hard to tell because the disk scaling is so different. Maybe I'll zoom in and see, but yeah, it doesn't make any sense that the higher context, you know, are performing worse than the context one.
+
+I'm really hoping that it's the contamination of like the ones that aren't stabilizing. I don't really have any other hypothesis other than that one contamination of the ones that are realizing. Can you explain that? Yeah, so I tried to make the controller data generation like as seamless as possible. So I vectorized everything and it so it was able to like generate millions of trajectories in like a couple of hours, but I didn't write any code that filtered out the trajectories that didn't stabilize.
+
+So like majority of them stabilize, but there might. be a percentage less than or greater than one that don't stabilize that's also in the training data. So yeah.
+
+And another thing I was thinking to test would be in your 50 context examples.
+
+You are already running through verse 50 and so maybe is it already switching? Oh this is LQR only. For the swing up plus LQR it doesn't already switch 550. I think it always switches. Maybe like 70 or 80 at the least. Yeah, but even then I was going to suggest that you can still test one context example starting from
+
+If you are going back from 50 to 49, and maybe for you Aiden, does it still have that same behavior than if you just give one context but your starting point would be 50 and you go back one? The only issue with that would be that there's like learned position embeddings included in the model. And so that would be like out of distribution for the training data because it didn't see.
+
+You know, those kind of states at the first position.
+
+Ah, I see.
+
+Is there a way around that though, the way we do imprints?
+
+So you're saying start the sequence, like if we were doing context 50, then just start the sequence on like the last entry and then have that be like the context one now. Yeah, I'm just saying alternate ways of testing context 1. Yeah, like your context 1 would be at position 50.
+
+Yeah, I was thinking of something similar to that, but I didn't know how to get around the position embeddings and then also the time embeddings. Yeah.
+
+I agree, Joe. We were just talking about I showed I used to and Alex videos that I showed you earlier. And then I'm not sure if you saw a message, but he also has some videos for like the LQR. Yeah, just to kind of give a quick summary, some counterintuitive behavior where like the context one is
+
+Stabilizing and the other contacts are not and my hypothesis is a bug. Yeah, there is a bug and this is a bug. So the controller It's not 100% perfect, and I forgot to write code that filtered out the ones that didn't stabilize. So I'm hoping that that is the issue.
+
+And I'm currently returning my model with the filtering out of all the ones that didn't stabilize. That is the only explanation I have right now. Yeah, but context-one stabilizing is just... yeah, I don't know. Like, that's not possible. That's not physically possible. You're breaking the laws of physics, Hayden. He has some pretty cool videos, though.
+
+Yeah. So, yeah. We'll have to figure that out.
+
+I'm hoping that that's the issue with the other videos because, um, remember it was like getting to upright and then it wasn't saying at zero. Yeah, obviously I've been seeing traces that were not zero after that point. Yeah, yeah, yeah, yeah, yeah. So it's training now. It will be done tomorrow. So I will let you know it works.
+
+Yeah.
+
+Yeah, that sounds good.
+
+Okay, Alex, do you have something to talk about?
+
+You're muted, Alex. I'm not sure if you're saying something.
+
+Sorry, the screen minimized and I was trying to find the unmute button. Let's see.
+
+Just give me one second.
+
+Yeah, sorry about that. I've just been running a bunch of graphs for documenting.
+
+Let's see, I don't have any really good looking results. I was just kind of running them towards the end. Let me download this first.
+
+And so previously I was doing a 2d And at the time I was doing the future actions where the model would predict And it's still running into the issue of not being able to reach those very small numbers. I do have one plot here that I could share real quick.
+
+Let me minimize it.
+
+Here's one plot and a lot of these plots are looking the same So we'll just do the ground truth Which is this? Why is ground truth weird like that? Why is it going up and then coming back? It just has a loop. Yeah, okay. It's a 2D, so is there an oscillation?
+
+Yeah, this one's the 2D one. That's why it looks off than the 1D. And then, this is how... The 20 context it's looking, so it's looking like it's pretty close, but if you zoom in, it doesn't get to those very small. It has been edited to include proper punctuation.
+
+It's just not able to get to those very small values. So we can also look at u over time where u is decreasing. Um, you is decreasing is this or this is context 20. Okay. Yeah, this is for that line. We're watching the orange line. The model's orange line.
+
+So it is stabilizing. But once again, these U values don't go... I think the lowest it goes to is E to the negative 3. And then it continues to... I think it's fine if your u doesn't go below that transformer, it can't handle these orders of magnitude that well.
+
+But one thing, Alex, just keep in mind, when you're operating across multiple orders of magnitude as you are here, it's useful to plot on long scale so you can kind of see, like right now we can't see what's happening. If you plug it on log scale, then we can kind of tell. Oh, okay. Yeah, I actually plugged it on log.
+
+But yeah, that's just how that's looking, um, here is how, uh, the X1 vs. Time is looking part, and then... This is the X2. Sorry, there's a bunch of...
+
+It's looking good, but yeah, it's just that last part where it's not able to... So yeah, look, we shouldn't be expecting... Exactly zero. And that's where maybe we need to quantify what do we expect and if we expect like is that 10 to the negative three boundary, do we expect that it does never leaves that or like what is that probably like, I think we talked about this Alex that right so.
+
+An analysis like that would make that come out more, see whether it ever reaches. It leaves the boundary of some small value. What is the length of the trajectories? So this is 100 points. It's a timestamp 0.03. And it's kind of hard to see. I wish I would have done a solid line. But at this point...
+
+So at this point here is where it picks up the prediction. So the rest of these points are 80 points. So I guess what do earlier context look like because I guess it is doing well if you're just kind of expecting it to predict close to zero but. You know, I guess the more interesting part is it is trying to get the model to learn the loop or like the non linearity. Yeah.
+
+I think when I did it in three contexts, it kind of just skips the loop part and it just goes and it kind of cuts off. Can we see it here? Is that three contexts available in this graph? Oh, it's because this all starts in the same starting index. Okay, so you're already giving that as context for all of that.
+
+Yeah I would have to rerun it for this one. I could send you the results for those. But yeah, this is what Future was doing. I wonder how it would do.
+
+One value, plug it back in. One value, plug it back in. To see, maybe it's...
+
+I don't know, it's just ideas. I was going to work on this more, but I'm kind of just making some graphs right now, or documenting. So that's been taking a lot of my time lately.
+
+This is all I have for today. I did train the model with some noise, but I got kicked out of the GPU. But for like a checkpoint of... It did pretty good training it with noise, so just another idea I was going to explore later on.
+
+And... got it! That's for me.
+
+You were mentioning ideas to explore later on. I think we should document those ideas because usually we're not here. This is Alex's last meeting, probably, because Alex is going off grass rule. Oh, right, right, right.
+
+Congratulations Alexandria, good for you, bad for us. But you're welcome to join, like I said earlier Alex. You should have access, but I know you will be busy with other things. Yeah, you'll have a new...
+
+Congratulations Alex and congratulations Isaac for sending your first shipment to grad school. Yeah, yeah, Alex was my first student. Well, now because now he's going away. We're going today actually to bowling with all the other undergrads and Alex. I have now since farewell. Very excited. I've been watching How to Blow videos lately.
+
+All right.
+
+If there is nothing else, we can hatch back off for next week.
+
+Sounds good. Bye everybody. Bye everyone. Bye.
+
+Jul 28 2025: Summary
+
+### Project Status
+
+The team has made progress on their machine learning models for the pendulum control system. The model successfully predicts the initial switch from swing-up to LQR (Linear Quadratic Regulator) mode but struggles with stabilization in the LQR phase. The team is more optimistic than during the previous meeting as improvements are visible, though challenges remain in making the model handle small values effectively during stabilization.
+
+### Technical Challenges
+
+- The model performs well with increased context examples (context 20-30)
+- After switching to LQR, the model sometimes loses stability
+- The model needs to handle very small values during LQR phase
+- Current training data doesn't include scenarios where the controller needs to switch back to swing-up after failing in LQR mode
+
+### Proposed Solutions
+
+- Modify the loss function to give more weight to later timesteps using exponential or other weighting
+- Implement separate models for different phases (swing-up controller, LQR controller)
+- Use fine-tuning with more aggressive parameters for existing models
+- Consider injecting more varied trajectories into training data to handle out-of-distribution scenarios
+
+### Current Work
+
+- A dedicated LQR model is being trained (approximately one-third complete after 20+ hours)
+- Fine-tuning of the existing model with more aggressive parameters is underway
+- The team is focusing on making the model care about small values in the LQR phase
+
+### Action Items
+
+- [ ]  Evan to continue fine-tuning with more aggressive parameters
+- [ ]  Evan to complete training of the dedicated LQR model
+- [ ]  Ebony to start putting together a related work section for a future paper
+- [ ]  Ebony to read papers on foundation models for control, focusing on their narratives and citations
+- [ ]  Team to explore connections between stabilization and safety guarantees (Lyapunov functions, barrier functions)
+
+### Next Steps
+
+- The team will hold next Wednesday's meeting without the professor, who will be attending a CRA meeting in San Francisco
+- Updates on fine-tuning and LQR model training will be shared
+- The team may utilize additional GPU resources as they become available during summer
+
+Notes
+
+### Agenda
+
+What are the topics to be discussed?
+
+### Notes
+
+Add any notes to provide additional context and details
+
+Transcript
+
+Okay. It's kind of interesting because not only does it like, yeah, maybe I'll just share my screen and look at some of the videos.
+
+Yeah.
+
+Thank you for watching.
+
+Okay, so this is like a ground truth trajectory. And like I said, like the controller is like pretty good. It kind of gets it like on the first swing. The kind of what you saw, Yerija, like how it'll swing up and then slowly drift back to like the origin. That's why I was like, it needs. Yeah, it needs that time. Yeah, yeah, yeah, yeah, yeah.
+
+That's the ground truth. This is just one context example, so it just gets an initial condition. You can see it tries and then it just falls. Yeah, yeah. And then kind of consistent with majority of these test systems by the time you get to like context 20, context 30.
+
+It does pretty well, like you see, that kind of stabilizes. Yeah, yeah, yeah. When it tries to move back to the origin, like the control is just, it's like being too aggressive or. Yeah. Yeah, like you'll kind of see here, this is where it's kind of stabilizing and then it'll fall and then- Yeah. It's just trying to do some actions to.
+
+Simulate trying to swing it back up, but it's just not yeah Do you allow it to do swing up again here or no No, so even the way that the controller is designed like once it switches to lqr It's not switching back for like the ground truth data. Yeah, I know, but I mean in the test, you're not allowing it to either.
+
+Because this might be exactly the kind of out of distribution stuff that you've been talking about, but here's like a very concrete example of, you know, In our training data, it always gets it right on the first try. So it never sees these examples of it having to switch back and forth. Yeah.
+
+But maybe we want to inject trajectories like this into our training data.
+
+You see what I'm saying? Like, I mean, this is basically your idea. I'm just repeating your idea back to you. Yeah, like, allowing it to switch back to...
+
+Yeah. Maybe you could also like, if it has to go back in the swing up you could, instead of having to regenerate all the data and stuff for After LQR, you could reset and start the model again from where it left LQR. So it goes into SwingUp, and then you can...
+
+Have that be like the start of a new sequence. And then have it predict the values back to LQR.
+
+So almost kind of like concatenating sequences. Emily, I think something's muffling your mic or something. We can barely hear you.
+
+Do you have the same problem, Aidan? Yeah. It's like you're really loud and she's really quiet because I turned up the volume to hear.
+
+Is it better now? Yeah, well, it's a little... Tiny bit better, but... Okay.
+
+No. You can change it in Zoom settings, like there's an input volume. Yeah. You can maybe try to turn that up.
+
+Okay, wait. Is it better now?
+
+Not really. Okay, I always have these issues. It's okay. We'll just, yeah, just talk loud. Yeah, we'll be fine.
+
+But your laptop's not sitting on something soft, right? No, it's on the table. Okay. Yeah, that's the only thing I could think of. I think you wouldn't necessarily need to start like an entirely new inference for that. I think if you just switch, so the label is gonna switch back to zero.
+
+Or it should, right? I mean, will the model even switch the label back like in these when it's trying to swing back up? Does the label switch back? So Originally, yes, it was switching back, but because that was not in the training data, I was like, okay, let me just have it predict that first switch and then keep it as one for the rest of it.
+
+But where you see these up and downs after it tries to stabilize, I think the model was predicting zeros there. And I was like, that's so weird because that's not in the training data. But it always got that first switch correct. Okay. Okay, then never mind. That kind of doesn't work.
+
+Hmm.
+
+So, and the things you started training yesterday, Evan, you haven't finished training.
+
+Like earlier this afternoon and there wasn't that much change in behavior. I think I was being a little bit conservative with the fine-tune like freezing the layers. And I was kind of conservative with changing the weight for the LQR loss, but yeah, it wasn't changing after I think it finished like one third of the way.
+
+So I actually just stopped it and tried it to be a little bit more aggressive with the parameters. So it's now fine-tuning. Okay. Yeah, and you're doing a, you're just, you're, you're doing a full fine tune on those layers. Yes, I froze the first six out of 12 layers. Okay.
+
+I feel like we're making progress. Yeah, it's definitely better than before.
+
+Yeah, it's getting there.
+
+The question is, what more do we need to do?
+
+So show me some of these again.
+
+Can I see some other example, just some different model?
+
+The large context ones, like 30 or something.
+
+Yeah, so let's debug why it's not getting it here like it gets there and it does it not switch to LQR what does it do like, can we look at the trace for that. One.
+
+Or maybe the theta and the theta dot plus. Yeah, so that's the next one, right? So it's getting... So theta is...
+
+Lows to two pi, which is zero, basically.
+
+But then it kind of loses it, right? Like at time step 300.
+
+See like this jump here is like when it switches to LQR. I see. Yeah.
+
+Just for comparison, the ground truth looks like this. And it doesn't choose the parameters of the LQR. Those are fixed by us. Q&R, yes, are fixed.
+
+But you see how not only does it switch, but it gets it correct pretty much all the way until it has to keep doing zero. Oh, sorry. Here. So you see, like, it goes up and then comes down to zero, and then...
+
+Wait, I'm...
+
+I'm a little confused now.
+
+Right, the model is trying to learn the LQR controller. Never mind, I'm not confused. Thank you for watching.
+
+I mean, I feel like this is the same issue we talked about before, like this magnitude of like LQR being super big or even before we had LQR, it was super big, like super small. So figuring out how to get the model to care about super small. Small values, yeah. Yeah.
+
+And also LQR is just like overall more accurate of a control than swing up like it There's a lot less room for error in LQR than there is in Swingup.
+
+What if we change the loss function?
+
+To be.
+
+So whenever you have these things. So instead of instead of doing the scaling trick that we've been doing for We were trying to do it for the whole model. But what if you did it just for the loss function?
+
+So...
+
+You have your loss function is just sigma t going from 0 to 500.
+
+It's a sum of over a bunch of terms, right? X or X transpose Q X plus U transpose R U so on and so forth.
+
+What if you inserted weights in those that were functions of time?
+
+So you have t going from 0 to something and you have an alpha to the t x transpose qx.
+
+And you mean like the training loss function, right? The training loss function, yeah.
+
+So you see, like you're saying that the problem is that the losses towards the end are getting very small.
+
+So artificially bump those up.
+
+In a way that as T gets larger, that gets more and more weight.
+
+And it doesn't have to be exponential. Maybe it could be something else. I don't know. Could be one over.
+
+You know, it could be something very basic where if you observe what the losses are like, you know, You could just multiply by, you know, after t equal to 200 or after t equal to 150. Multiply by this factor. For everything.
+
+Do you think we need to retrain the entire model with that loss or just fine-tune the loss?
+
+I don't know.
+
+The game plan is try the fine-tune, and then if it doesn't work, you redo the training.
+
+Yeah, that's the kind of one idea that I have for you.
+
+Um, yeah, I guess that's my that's my brilliant idea. I have no other brilliant ideas.
+
+But the other thing that I think is worth doing is just do three different models, you know? Do a model for swing up, do a model for predicting the switch, and do a model for LQR. Yeah, I'm training the LQR model right now. Yeah, it's about like one third of the way done. It's been training for...
+
+A little bit over 20 hours, I think. Okay.
+
+Because, yeah, the LQR is like the most important, I think. Well, actually, I think we only need two different models. Why do we need three? We need to predict when to switch. Can we just be naive and do an if statement for theta dot and theta? Yeah.
+
+Could totally do that.
+
+Yeah, I guess since you pre-gamed so much of this, I don't know what else there is to talk about. I think this is great, but we just need to...
+
+Yeah.
+
+This Wednesday, by the way, I again won't be there for the meeting because I have to go to San Francisco for a CRA meeting. So... I think you guys should go ahead with the meeting and just update. I won't be able to make it again. Hopefully, I think the fine tune.
+
+I'll let you know if it works. Yeah. And hopefully the LQR training is also done. Yeah. And if, if the GPUs are not being fully utilized over the summer, you can just try. I'm going to try to put, like, you know. Yeah, I've been a little polite I'll use like
+
+Okay. Okay. Okay, yeah, can I feel like somewhere is like a little bit of a list. busy time so we can just maybe take over. Yeah, I think because Kanan's people aren't there, which leaves Sultan. And so as long as you like check in with Sultan, can I tape over the whole thing then?
+
+Um...
+
+Yeah, I guess, I think, I think your hypothesis is exactly right, which is that it's not, it's a no to care about these small losses, so.
+
+Okay, well then, I guess, let's.
+
+Try to get that part working.
+
+More optimistic than last week though. Last week felt like a real downer. Felt like this is hopeless. I was ready to give up last week, but now I'm not willing to give up anymore.
+
+Yeah. Okay. Well, good job. Good work pulling off a 180. Impressive.
+
+Anything else I can help with or unstick you folks on?
+
+All good? All good. Okay. Okay. Sounds good. Ebony, I want you to take on the task of starting to put together a related work section for the paper that will be written. Eventually something or the other will be written. It was going to require a related work section and it's going to be a lot of work.
+
+And so I want you to start doing that now, not wait till we're done. Because when things are training, you're sitting around, you don't necessarily have a ton of stuff to do. I mean, you have your other projects and stuff.
+
+It's important to start reading papers, taking notes on them, and starting to put together a related work section, kind of building on the papers. We've been reading, but I want you to have them have all those papers in the bib tech talk about what they're doing and start drafting that section.
+
+I want you to also take the initiative and read a bunch of papers on kind of foundation models for control. Read the introduction to the Kaushalya Srinath paper, read the introduction to the paper from UIUC that I sent you last week. What I want you folks to be doing is crafting the narrative, right? So this project kind of sits in the space that is...
+
+Adjacent to the foundation models for robotics space.
+
+But the thing is that like, oftentimes foundation models are for planning, not for low level control and this is for low level control. And so, It's harder in some ways, and we want to kind of explain that.
+
+I try to put that narrative together, and the goal is to take this to, you know, maybe talking about safety in some sense, right? So being able to give further safety guarantees, or at least show that safety guarantees can be implemented, even if there's not a provable guarantee.
+
+Like making connection between stabilization and like the ability to do or the ability to have like some sort of safety. Yeah, I mean so that like right now we're not giving any safety certificate or anything right but we're showing stabilization. But basically showing stabilization, you can think of as finding a Lyapunov function. And giving a safety certificate, if you think about it from this barrier function perspective, that's also like finding a Lyapunov function.
+
+Right, so like we will eventually want to be able to go from here to there.
+
+And that might be like we might like the next task we take might take on might be different or we'll have to think about that, but. Just thinking about that connection, seeing what are the papers in this space, what are the approaches for...
+
+So I want you to read these papers, not just from the perspective of what they're doing, but also what are they citing? How are they setting up? Their whole thing, you know.
+
+Make sense? Yes. Okay, awesome.
+
+I think that's it for me for now then. So we can talk over Slack and we can talk again next week. Great. Okay, great. Thanks both of you. Bye. Feel better. Thank you. Bye.
+
+Jul 21 2025: Summary
+
+### Current Challenges
+
+- The model is struggling to train effectively on the pendulum control task
+- Main issue identified: discontinuity when switching from swing-up controller to LQR (Linear Quadratic Regulator)
+- The model cannot properly learn when to switch controllers and what values to use after switching
+- Limited by compute resources - both data generation and training take significant time
+- Need to address out-of-distribution behavior in closed-loop control
+
+### Discussion of Related Research
+
+- Team reviewing a paper on similar control problems
+- Paper lacks implementation details, training data size, and normalization methods
+- Using pretrained language models (like GPT-2) for control tasks
+- Plan to contact authors to understand their methodology better
+- Paper claims success with less compute (single 3090 GPU) than team is currently using
+
+### Proposed Solutions
+
+- Add distance from zero to loss function to explicitly encourage stabilization
+- Train separate models for different controllers:
+    - One model for swing-up phase
+    - One model for LQR stabilization phase
+    - Third model to predict when to switch between controllers
+- Try training on mountain car environment instead of pendulum (avoids stabilization challenges)
+- Implement a modified DAgger approach:
+    - Sample initial conditions from out-of-distribution points
+    - Generate new training trajectories from these points
+    - Fine-tune model on this data
+- Consider using pre-trained models as starting point
+
+### Compute Resources
+
+- Looking to utilize NSF national cluster for larger compute needs
+- New vectorization on GPU could generate ~19 million data points in the time it previously took to generate 10,000
+- Need to get team members access to server resources
+
+### Action Items
+
+- [ ]  Add distance from zero to the loss function
+- [ ]  Train separate models for swing-up and LQR controllers
+- [ ]  Create a classifier model to predict controller switching
+- [ ]  Try training on the mountain car environment
+- [ ]  Implement modified DAgger approach for out-of-distribution states
+- [ ]  Contact paper authors and arrange meeting to discuss their approach
+- [ ]  Team members to read the paper before meeting with authors
+- [ ]  Look into accessing additional compute resources
+- [ ]  Prepare for presentation/poster by August 14th
+
+Notes
+
+### Agenda
+
+What are the topics to be discussed?
+
+### Notes
+
+- add distance from zero to loss
+- train on mountain car
+- try pre-trained model
+- DAgger
+- manually tell it when to switch
+- segment model into different controllers
+
+Transcript
+
+But they seem to be able...
+
+Get this to work.
+
+So... I forgot that they didn't use the OpenAI gym. They're using this other control gym.
+
+And here they're basically, they're control environments with directly safety constraints also encoded. What is safe, what is unsafe in these settings?
+
+What is not clear to me from reading their paper is exactly like how many training examples, how did they run it, like they just kind of don't say any of these things in their paper, which is surprising to me. It's just not replicable from what they have there.
+
+So that part is kind of frustrating, but...
+
+They also don't explain how they normalize the numbers in this table. They just say they normalize them, but they don't tell us how they normalize. So it's also really hard to interpret their results.
+
+So there are multiple issues with the paper, but I was going to reach out to the authors to try and understand a bit better what they did.
+
+to see what we can learn from them.
+
+So I'm going to actually just do that. Do you want to be involved?
+
+So let's see what they do, and you guys can both be involved in the Zoom meeting, but you need to both read the paper beforehand and understand kind of what's going on.
+
+This paper also pointed me to a series of works that I was reading earlier today on meta-learning for LQR. It's relevant. It's not exactly dead on to what we're doing, but it's still relevant out of James Anderson's lab.
+
+Okay, so what we need to be able to do is be able to get this thing to train, right? If we're not able to get it to train...
+
+I don't know, we've been trying to get this to train for like a little too long now. I feel like something is just not working. If it's not training, then you're trying to try a bigger model. It doesn't seem to make sense to me that it doesn't train, but I can't really figure it out. At this point, I'm...
+
+It's only trained on, for mine, 10,000 data points. So that's like, it may be larger, more data. Yeah. I don't know. Even then, like... The one in favor brought up the fact of using these non-fine-tuned models in closed loop. It's just not. It's addressing the literature that it's just not going to work in closed loop. So we actually just met with Eric, because he brought up that you were interested in some early jazz stuff.
+
+I don't want to 100% count out, like, thinking about fine-tuning schemes, because it's not like the model is a training, like, the training... So, so, so, so, sorry, sorry. I'm not at all opposed to fine-tuning. Yeah. So what are you thinking about in terms of fine-tuning that we're not already doing?
+
+That's what I don't understand. What do you mean that we're not already doing it? Because we're not punctuating at all.
+
+What other data would you fine-tune on?
+
+I mean, the only con about the Dagger approach is that it will just take ages because, you know, you're trying to use the model's output to generate new training data and then train on that, but like inference takes a second, especially if you're using it to generate one full trace and you want thousands of those to train.
+
+Right, but like, let's say, forget the Dagger approach, right? Fine-tuning makes sense when you basically don't...
+
+So I guess maybe you're asking like, you know, if you're thinking about training on whatever, however out of distribution the model might take the trace in closed loop, why wouldn't you just train on that in the first place? No, no, so you're, okay, so by fine-tuning, you really mean addressing the outer distribution data. Yeah, or I guess the drift or what's happening. Okay, so that I think is totally, that I think is a good thing to address, what I, by fine, I do not interpret fine-tuning in that way.
+
+So yeah, no, I think we should continue to push this dagger approach, right?
+
+Somehow I'm just, yeah, not sure what to do, I guess.
+
+Maybe just how to say, like, bite the bullet and do the dagger, no matter how long it takes? That seems like a... I'm just not optimistic it will be like a feasible amount of time such that I feel comfortable letting it run and then like having to run it again if it doesn't work so um
+
+I mean, the heart of the issue is the discontinuity of switching from swing up to LQR. Because remember when we were working with... The model was essentially memorizing the traces, and even when you look at the inference time behavior, it's even suspiciously doing well to the point where you were like, well, let's dig into these unknowns versus, it's just the discontinuity. So you're saying that, look, if we just, if we've somehow got it to be very close to the origin and we're
+
+Just unleashing LQR on it. We know it can do it. I feel confident that it can do it and I feel confident that it can do the swing of it. I think it's if you don't get that right action at the switching the trajectory is thrown off and the model is like well I predicted a discontinuity now it's time to go to zero.
+
+I think you had suggested this at one point, which we've just trained two models. We train a third model to predict when to switch.
+
+It's not an elegant solution, but it is a solution that lets us then kind of move forward.
+
+I still can't even rationalize in my head why I would even think the model could, one, figure out where the discontinuity is, and two, figure out what value it should jump to.
+
+So what is the decision rule that right now basically the decision rule that is being applied is that if your theta is smaller than something and your theta dot is smaller than something there are these two thresholds and once you cross those thresholds
+
+It doesn't even switch back if you leave those thresholds. If LQR is on, it's on. It's so straightforward. You don't think the model would know, like, theta is less than this point, and now I'm doing this other... Maybe that's why it's predicting the point where it should be switching and it's just not predicting the correct value. Oh, so it's able to get the point? I mean, when we're looking at some of the older traces, once it got to a particular context, remember, it would start...
+
+The point that it would switch, it would be kind of close to where it's supposed to switch. It was just the value that was wrong.
+
+So it's not able to get the LQR. The inverse action for LQR. Annotating with the, like, like the, remember we tried the label, the labeling help? No, it actually didn't work. Yeah, so remember I told you I was like, Oh, I have to do some like cross entropy stuff to predict zeros and ones.
+
+I evaluated it a couple days ago, and yeah, it works, like, um...
+
+How are you training it? So there was like a Like so it was MSE loss on like the state and the control and then it was cross entropy loss on the label It could also be a matter of like toggling the weights, but yeah. Maybe.
+
+Yeah, I mean the only thing that makes me, the thing that, maybe we should try a task that is not a stabilization task. Maybe we're only trying stabilization tasks and those are exceptionally hard. Like, can we use a different task from the gym, which is what I was...
+
+Oh, like the mountain car. Like the mountain car. Because then you're not worried about this stuff going to zero, you know?
+
+And that's just position and velocity. You're not trying to take it to zero, right?
+
+What is the acrobot? The acrobot is trying to, still, it's trying to, it's like a pendulum, right? It's just a more complicated pendulum. That wasn't even going to zero. But the control actions were.
+
+So I'm just wondering if... I mean, it wouldn't be that hard to just try the mountain car and see if it's better. I mean, since you have it all set up now, they already have this set up. It's just about what data we feed into it. Yeah, it's just like generating the data.
+
+Yeah. Well, we'd have to go back to the old. Yeah, I guess, yeah. This thing is swinging around wildly, but the policy has learned that after some time it decays to zero, so it decays to zero. It is independent of what the state is doing. The other thing that I was thinking was that we have not told the system in any way that we wanted to go to zero.
+
+And do we want to add a loss term that penalizes the velocity and the state for being away from zero? As a function of time. We don't penalize it at the beginning, in the swinging up stage, but once you hit the LQR stage, you start giving it another term.
+
+Yes, you want to imitate this, but you also want to be close to zero.
+
+That way it knows that it's supposed to try to drive it to zero.
+
+These were kind of the two...
+
+Yeah. This paper, I mean, we will talk to the people that edit them. I want you guys to read it, but it's also not a particularly well-written paper in the sense that they just don't give any details about what they actually did. They said, like, this works, but they say nothing about how.
+
+Yeah, I mean we could include that. I feel like that's, you know, digging into the heart of the Bonnet paper. With including like the reward and the cashier.
+
+Maybe that's what we need to do, you know?
+
+I mean basically I want to say like let's just throw the kitchen sink at it like get this to train you know I feel like we have a bunch of questions that we want to ask but we can't ask them because we can't get the basic thing to work which is fine like I mean it's a hard problem right
+
+But I'm wondering if we should start pulling out all the stops instead of saying like we want to do it the right way. Let's just do it some way. Yeah.
+
+And then, once we do it some way, we can see if we want to do it a better way later.
+
+So yeah, let's try having the distance from 0 added to the loss function. And you can just add it for the whole picture. You tell it explicitly that we want the velocity to go to zero, and we want the...
+
+I'm not sure I understand the difference between automatic firing and automatic car control. Yeah, I don't either. Oh, probably just great actions? No, it's a... It's continuous, yeah. Oh, okay. To build like a wrapper around the gym environment.
+
+Yeah, the action space is discrete versus float32.
+
+But I guess if we can, you know, now you have a way of generating lots and lots of reliable data if your vectorization speeds up agent code.
+
+Training still takes a while.
+
+But the other thought would be to, you know, if you wanted to, you could say, hey, maybe let's, instead of tuning from scratch, we could start with a pre-tune. And then freeze it.
+
+That's what they did in the paper. I don't understand why the language model at all helped. It kind of makes no sense to me. I think it's for the represent, because they converted the control embeddings into an embedding that GPT-2 has seen, and then convert it back into a control action.
+
+So I think it's just like having it trained on text teaches it some representation between the vectors, and it's able to generalize better.
+
+It is interesting. They barely say anything about their editing, too. They don't really talk about it. Yeah.
+
+I think it's the MLPs. They're the ones, like, they're trained to convert it. And they're doing the LoRa fine-tuning. They don't tell us the parameters of the LoRa. They just say they're doing the LoRa.
+
+Okay. Yeah, all they say is it's like rank of 32. Yeah, I would like... If you guys are up for a coding sprint, I might suggest like something where you just say like, okay, we're gonna sit in this room. I think it would be really good if we could throw everything we got at it over the course of a week and then take a break or something like that because I think if we can get this done before a semester starts, like once a semester starts, then like again, just...
+
+It's going to be hard to have this kind of focused time for research. We have one month until the semester starts and it would be nice to say we gave it, maybe we are not going to be able to train this. And we're going to say we'll have to find a different problem.
+
+The other thing is that this access compute might be useful for if you want to really do a big run.
+
+There's this big national cluster that NSF people give graduate students access to.
+
+Because it will be much bigger than our servers.
+
+This is going to be like the learning curve to get it up running the first time is going to be painful. Yeah. But once you have it, then it will probably be. No different from just any other server.
+
+Yeah, that's the main yeah, we're just constrained by compute kind of right now because it takes like hours and hours to do any part of this setup. Generating data or training.
+
+I think my PC is pretty comparable in speed to the server. Really? Yeah. I have a 4090. I think you guys have like a 4090, two 4090s. So it's like kind of double the compute but the speed is like... You can just fit more of the model onto the GPUs at once, but the speed is the same.
+
+We could try the text pre-training. I'm pretty sure, because they freeze the entire transformer. How are they even learning the embeddings? I don't understand. They don't talk about it.
+
+But I imagine their training takes way less time than ours. Fine.
+
+They say that they're not doing it, they're not using a ton of compute, they're using... Yeah, well a single 3090. Yeah. Which is smaller than what we have. And slower. They don't really understand.
+
+It says they're using 12 layers. It says their hidden dimension is 768. I feel like that's larger than ours.
+
+They have like 117 million parameters. And I think ours is maybe like 20 million or something.
+
+The key thing I was not able to find is how many trajectories did you train on.
+
+Okay, well I sent them an email, so let's try to meet with them. See what we can learn from how they did their stuff.
+
+Yeah, it just says like pre-collected data. Yeah, I guess we can't read much into your experiment in some sense, Aidan, because you're right, it's just not enough data for us to learn. Yeah.
+
+But with this new the new vectorization on a GPU we should be able to get like 19 million in the same amount of time that it took to generate 10,000.
+
+Okay, I'll try to do my best to get you guys onto the server as fast as I can.
+
+And then you don't have access to the server.
+
+Yes, and I'm still suspicious of trusting the model to learn the discontinuity. I feel like if we had smooth... Well, can it get... The swing up part, correct.
+
+I think for the most part. Try it. Can you do it with two models? Okay.
+
+Because having a third model that can detect if it is above the threshold or not. Come on, I don't think we can do it.
+
+But yeah, at the very least, we know we can get the outcome, right?
+
+Okay, fine. Maybe we can trust it to get this.
+
+We will get it to learn just the swing arm, the LQR, and predict the switch separately.
+
+Yeah, we could just tell it. Yeah, we could have the threshold and then we just tell it when to switch. That's kind of lame. A little bit. I can even get that. Yeah, that's true.
+
+Right, that's what I'm saying. I'm fine with that. Let's get that to work.
+
+So, we're gonna try adding the distance to the loss, like how close to zero the action, the resulting state was from the action. Train on, try mounting car.
+
+I think those are two later things to try. The first thing I would try is adding to the lost term. saying you know what we're only going to like we only want you to get the swing up controller we only want you to get the third controller and then we're gonna have a third
+
+Classifier is going to predict which controller you're using. I would do those two things first. Then I would train on OpenCAR. And then I would try the language for training.
+
+Dagger!
+
+It's in that second category of things.
+
+But it feels like probably to get Dagger to work, you're going to need to get the axis compute to work.
+
+And then for the different models for a different controller, do you want like an entirely different model or to freeze like half of the model and train on either? On like two different datasets. Um...
+
+I think you should just have two different models.
+
+There's like experts. I know there's like a mixture of experts, like type of training, something like that.
+
+Mixture of experts training? Let's see. What do you mean by that? Mixture of experts. It's like, there's what they do in LLMs. They have different parts of the model are like experts at different tasks, and then they combine them all. And, like, there's one.
+
+I don't really know how it chooses which expert to use on, like, which task, but it works in language models. I have to read more about it.
+
+Susan will artificially freeze some weights sometimes, depending on the task that you're doing.
+
+I would say just start with two different networks. Go to more advanced links.
+
+I think it's also a reference to a tweet.
+
+I think Aiden brought this up, emphasizing the importance of that switching region, like adding more loss, or adding higher weights to the loss at those particular... Regents and the training choices.
+
+You want a time-dependent loss, like a time-dependent weight? Yes. So maybe lower weights on the ends and then higher weights like in the middle.
+
+Who knows, right? I feel like this is not a standard thing that is fine. So I'm a little bit hesitant.
+
+Because, yeah, I...
+
+It could just make it extremely hard to learn because now you have some hyper parameter that's changing during your training process. I'm not sure that that could really work.
+
+But what if we, instead of just doing the full dagger thing, can we do, like, some limited dagger, in the sense that we... We have these auto-distribution points. Can we just use them as initial conditions and generate trajectories using our swing-up controller to stabilization?
+
+So now I'm doing it for the dagger.
+
+But that way generating that data is much easier. So it has things that are starting out of distribution and so it knows kind of what to do after that.
+
+Well, where is that distribution data coming from? From our test trajectories. So instead of starting with whatever initial point we're starting, we sample our initial points from the points at the end of our... Test your difference, right, because that's also giving evidence of what you should do when you're there.
+
+What do you mean by... What do you mean by... I'm not following. Okay, so... The problem that you're running into is that your model does fine for a while and then starts drifting out of distribution. The model doesn't have data on what to do once it's out of distribution. So you want to somehow give it data on what to do when it's out there. Dagger says run this, then run this, then run this, then run this, then run this, then run this. Okay, that's very complicated.
+
+Instead, just take an initial point, initial condition for the pendulum, sampled from this runaway model.
+
+And then run the Swingum Controller on that initial condition. And then retrain on that. And add that to your training set. What do you mean sample from your own? Yeah, like literally. You train the model and then you have it run, and when it gets out of control, you literally just freeze that and take that and put it as the initial conditions.
+
+Starting there. Yeah. I think we might still hit the constraint of like inference model inference like that's the bottleneck when generating like initial conditions because we'd still need like a million initial conditions So we'd have to run the model a million
+
+It takes a couple seconds. So, yeah, I guess the way Dagger is working is like using the model in closed loop and generating a bunch of trajectories and then replacing the model's prediction of the control with the true prediction, versus, I guess what you're saying, just take, you could run it out of distribution for like a thousand of them and then randomly sample initial conditions for those thousands to get like a million initial conditions.
+
+So I'm saying don't do the alternating part. Don't keep running the model because that's the costly part, right? So you just run the model once and now it's out of distribution. You have a bunch of out of distribution ones. Use all of those as different initial conditions.
+
+I see. So a thousand, like a thousand... So if you run it a thousand times, you maybe have a hundred initial conditions from each of those thousand times. Yeah.
+
+Yeah, because it's energy-based so I mean like even if it's going like really fast or whatever it should slow it down.
+
+That's a cheap way of kind of doing what Dagger does, is what I'm trying to... Yeah.
+
+Will that pose an issue with the time-inverting part? I was wondering about that. It might be an issue.
+
+So right now you're not explicitly giving a time index, you're just using the time position embedding to build a time, right?
+
+But I agree that that is an issue. I don't know if it will be a problem.
+
+Or you could create hybrid trajectories.
+
+You run your model, you have your trajectory.
+
+And this is kind of your ground truth, maybe. And then your model does...
+
+And then what you can do is you sample, you take this as initial condition, this as initial condition, this as initial condition, and then you have...
+
+All of these trajectories. So the beginning of the trajectories will be the same, but the ends... What do you mean the ends? So then your training trajectory becomes... I don't know what color it is, but...
+
+Let's use red. Your training trajectory becomes...
+
+And that way you're not losing the position-embedding information.
+
+but you kind of don't like I mean yeah you want to maybe that it's tricky like like it's tricky because you definitely want to do this in stages like you want to freeze your model weights and then do You don't want to just put all of the training data and retrain from scratch. You want to take the model that was trained on the good ground truth and then fine-tune that. Because you don't want it to learn this bad behavior that's happening here. You want it to only learn this good behavior.
+
+Actually, maybe it's not a good idea to feed in these hybrid trajectories. Maybe it is better to just feed in these short trajectories. As though they were starting from scratch.
+
+I just don't know the answer.
+
+I mean, maybe I don't see why it would be a bad idea to include the entire hybrid trajectory because that's essentially what Dagger would be doing, right? That's true. I guess I was just worried that it would learn that whatever bad thing it did is now in its training data.
+
+Right here, in this part, this is all bad behavior that is now being told to imitate. And now you have bad behavior that branches off of that bad behavior. That's why I was like, this is part of the trajectory, we don't want it to learn, right?
+
+Yeah, but I guess I still hold the position that that's what Dagger is doing. Like, Dagger has this bad behavior that it's trying to correct that it just injects with the training data in hopes that the model will know. Yeah, I agree. That's a very good argument and I don't know the answer.
+
+I think it's a good idea to get rid of the punctuation issue.
+
+So, yeah, I think we'll try our best. And maybe we'll talk to these people and they'll give us some pointers. Maybe they ran into some other issues.
+
+And you're going to be here until August? Fourteen. Fourteen. Yeah. I need to be able to get you to give a poster or a talk or something. Yeah. Good, so we have some virtual deadlines of sorts.
